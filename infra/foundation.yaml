@@ -1,0 +1,117 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Week 1 Foundation Stack for Vietnamese Speech Recognition with Self-Hosted Whisper.
+  Week 1: S3 (SSE-S3, Block Public Access, CORS), SQS + DLQ, DynamoDB (+ GSI batchId), Security Group.
+  AWS Academy Learner Lab compliant: no IAM Role created, accepts LabRoleArn via Parameter.
+
+Parameters:
+  LabRoleArn:
+    Type: String
+    Description: ARN of the existing IAM Role in Learner Lab (arn:aws:iam::<AccountId>:role/LabRole)
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: Default VPC ID in us-east-1
+  AllowedSshCidr:
+    Type: String
+    Default: 0.0.0.0/0
+    Description: Recommended to use your current public IP as <your-ip>/32 for SSH security
+
+Resources:
+  AudioAndTranscriptsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "whisper-asr-${AWS::AccountId}-${AWS::Region}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders:
+              - "*"
+            AllowedMethods:
+              - PUT
+              - GET
+              - HEAD
+            AllowedOrigins:
+              - "*"
+            ExposedHeaders:
+              - ETag
+            MaxAge: 3000
+
+  AsrJobsDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: asr-jobs-dlq
+      MessageRetentionPeriod: 1209600 # 14 days
+
+  AsrJobsQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: asr-jobs-queue
+      VisibilityTimeout: 300
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt AsrJobsDLQ.Arn
+        maxReceiveCount: 3
+
+  TranscriptionJobsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: TranscriptionJobs
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: jobId
+          AttributeType: S
+        - AttributeName: batchId
+          AttributeType: S
+        - AttributeName: createdAt
+          AttributeType: S
+      KeySchema:
+        - AttributeName: jobId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: batchId-createdAt-index
+          KeySchema:
+            - AttributeName: batchId
+              KeyType: HASH
+            - AttributeName: createdAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  WhisperEc2SecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: whisper-ec2-sg
+      GroupDescription: Security group for Whisper t3.large CPU worker
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: !Ref AllowedSshCidr
+      SecurityGroupEgress:
+        - IpProtocol: -1
+          CidrIp: 0.0.0.0/0
+
+Outputs:
+  LabRoleArnUsed:
+    Value: !Ref LabRoleArn
+  AudioBucketName:
+    Value: !Ref AudioAndTranscriptsBucket
+  QueueUrl:
+    Value: !Ref AsrJobsQueue
+  QueueArn:
+    Value: !GetAtt AsrJobsQueue.Arn
+  DlqUrl:
+    Value: !Ref AsrJobsDLQ
+  TableName:
+    Value: !Ref TranscriptionJobsTable
+  Ec2SecurityGroupId:
+    Value: !Ref WhisperEc2SecurityGroup
