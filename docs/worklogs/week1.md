@@ -3,7 +3,7 @@
 ## Dương Duy Vinh · MSSV 24110148
 
 **Thời gian thực tế** — 6 giờ  
-**Commit hoặc PR** — [Bổ sung liên kết sau khi push]
+**Commit hoặc PR** — [Mã nguồn, kết quả benchmark và Ảnh 6](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/a7ca9a729216265bf6bfe52fbd2cb072ad7d4ab5)
 
 ### Công việc và kết quả
 
