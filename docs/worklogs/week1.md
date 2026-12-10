@@ -23,7 +23,7 @@
 | Sinh viên | MSSV | Vai trò chính | Giờ thực tế | Commit / PR |
 | :--- | :---: | :--- | :---: | :--- |
 | **Dương Duy Vinh** *(Trưởng nhóm)* | `24110148` | Whisper Local (`tiny`/`base`), Dataset mẫu, đo `WER`/`CER`/`RTF` | `[Điền]h` | `[Dán link commit của 24110148]` |
-| **Lê Tuấn Thành** | `24110128` | Git Repo, Sơ đồ kiến trúc, `LabRole`/VPC, `foundation.yaml`, Evidence | `[Điền]h` | `c8e1633`, `01330e5`, `[+ link mới]` |
+| **Lê Tuấn Thành** | `24110128` | Git Repo, Sơ đồ kiến trúc, `LabRole`/VPC, `foundation.yaml`, Evidence | `8h` | `89146bc`, `c8e1633`,  |
 
 ### Chi tiết đầu việc từng thành viên
 - **Lê Tuấn Thành (`24110128`):**
@@ -80,7 +80,7 @@
 ## 6. Tài liệu & Minh chứng đính kèm
 - **Repository:** https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws
 - **Worklog Tuần 1:** `docs/worklogs/week1.md`
-- **File nén nộp cổng:** `BC_Tuan1_MinhChung_24110148_24110128.zip` *(gồm sơ đồ kiến trúc `.png`/`.pdf` và 8 ảnh minh chứng trong `docs/evidence/week1/`)*
+- **File minh chứng:** gồm sơ đồ kiến trúc `.png`/`.pdf` trong `docs/architecture` và ảnh minh chứng trong `docs/evidence/week1/`)*
 
 ---
 
@@ -96,4 +96,4 @@
 | | `Antigravity`<br>`Lucid AI` | **Sơ đồ kiến trúc:** Viết prompt 4 tầng, rà soát file JSON export (`Antigravity`) và dựng sơ đồ nháp (`Lucid AI`). | **Sơ đồ kiến trúc:** Tự chỉnh sửa trực tiếp trên Lucidchart (sửa chính tả, bố cục 4 tầng, đường nối), tự xuất `.png`/`.pdf`, chụp ảnh và lưu link nguồn. |
 | **Dương Duy Vinh**<br>(`24110148`) | `[Vinh điền tên AI hoặc "Không sử dụng"]` | **Whisper local & Đánh giá:** Tham khảo cấu trúc pipeline `faster-whisper` (`tiny`/`base`, `int8`) và hàm chuẩn hóa tiếng Việt (`Unicode NFC`, lowercase, bỏ dấu câu) trước khi tính `WER`/`CER` bằng `jiwer` *(Vinh bổ sung/chỉnh lại cho đúng phần AI đã dùng)*. | **Whisper local & Đánh giá:** Tự cài đặt môi trường (`ffmpeg`, `faster-whisper`, `jiwer`), tự chuẩn bị tập audio mẫu + ground truth tiếng Việt, tự chạy thử nghiệm trên máy, ghi nhận kết quả thực tế và tự commit code từ tài khoản GitHub cá nhân. |
 
-- **Cam kết vận hành thật & vấn đáp:** Tất cả tài nguyên Tuần 1 đều chạy thực tế trên **AWS Academy Learner Lab (`us-east-1`)**, dùng `LabRole` (không tạo IAM User/Role), gắn đủ Tag `Project`/`Owner`/`Environment`, có ảnh chụp Console/CLI hiển thị rõ **Account ID, Region và thời gian**. Cả hai thành viên hiểu rõ và sẵn sàng giải thích từng khối tài nguyên trong `infra/foundation.yaml`, các tham số bảo mật/hàng đợi (`SSE-S3`, `Block Public Access`, `CORS`, `DLQ`, `GSI`) và quy trình triển khai khi vấn đáp.
+- **Cam kết vận hành thật & vấn đáp:** Tất cả tài nguyên Tuần 1 đều chạy thực tế trên **AWS Academy Learner Lab (`us-east-1`)**, dùng `LabRole` (không tạo IAM User/Role), gắn đủ Tag `Project`/`Owner`/`Environment`, có ảnh chụp Console/CLI hiển thị rõ **Account ID, Region và thời gian**.
