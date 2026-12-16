@@ -1,0 +1,2 @@
+worker/*.sh text eol=lf
+worker/*.service text eol=lf

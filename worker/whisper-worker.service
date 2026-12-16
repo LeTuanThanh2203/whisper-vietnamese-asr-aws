@@ -1,0 +1,16 @@
+[Unit]
+Description=Vietnamese Whisper SQS worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=whisper-worker
+WorkingDirectory=/opt/whisper-worker
+Environment=AWS_DEFAULT_REGION=us-east-1
+ExecStart=/opt/whisper-worker/venv/bin/python -u /opt/whisper-worker/worker.py
+Restart=on-failure
+RestartPreventExitStatus=2
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
