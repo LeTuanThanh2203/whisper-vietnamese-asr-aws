@@ -4,6 +4,7 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
+EnvironmentFile=/etc/whisper-worker.env
 User=whisper-worker
 WorkingDirectory=/opt/whisper-worker
 Environment=AWS_DEFAULT_REGION=us-east-1
