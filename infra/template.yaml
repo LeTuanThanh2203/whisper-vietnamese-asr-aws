@@ -1,0 +1,474 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Week 2 Stack (in-place upgrade of WhisperASRStack) for Vietnamese Speech Recognition with Self-Hosted Whisper.
+  Retains W1 foundation (S3, SQS+DLQ, DynamoDB+GSI, SG) and adds 3 Lambda functions, API Gateway (REST + API Key), and EC2 t3.large Worker.
+
+Parameters:
+  LabRoleArn:
+    Type: String
+    Description: ARN of the existing IAM Role in Learner Lab (arn:aws:iam::<AccountId>:role/LabRole)
+  LabInstanceProfileName:
+    Type: String
+    Default: LabInstanceProfile
+    Description: Existing EC2 Instance Profile name in Learner Lab
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: Default VPC ID in us-east-1
+  AllowedSshCidr:
+    Type: String
+    Default: 0.0.0.0/0
+    Description: Recommended public IP CIDR (<your-ip>/32) for SSH access
+  Ec2AmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
+    Description: Latest Ubuntu 24.04 LTS AMI ID from AWS SSM Parameter Store
+  KeyPairName:
+    Type: String
+    Default: ""
+    Description: Optional EC2 KeyPair name for SSH (leave blank to connect via EC2 Instance Connect or SSM Session Manager)
+  CodeS3KeyPrefix:
+    Type: String
+    Default: deploy-artifacts
+    Description: S3 prefix containing zipped Lambda deployment packages
+  DeployVersionTag:
+    Type: String
+    Default: "v2"
+    Description: Deployment version tag used to update Lambda zip S3 keys
+
+Conditions:
+  HasKeyPair: !Not [!Equals [!Ref KeyPairName, ""]]
+
+Resources:
+  # ==========================================================
+  # WEEK 1 RESOURCES (LOGICAL IDS & NAMES KEPT FOR IN-PLACE UPDATE)
+  # ==========================================================
+  AudioAndTranscriptsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "whisper-asr-${AWS::AccountId}-${AWS::Region}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders:
+              - "*"
+            AllowedMethods:
+              - PUT
+              - GET
+              - HEAD
+            AllowedOrigins:
+              - "*"
+            ExposedHeaders:
+              - ETag
+            MaxAge: 3000
+
+  AsrJobsDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: asr-jobs-dlq
+      MessageRetentionPeriod: 1209600 # 14 days
+
+  AsrJobsQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: asr-jobs-queue
+      VisibilityTimeout: 300
+      ReceiveMessageWaitTimeSeconds: 20
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt AsrJobsDLQ.Arn
+        maxReceiveCount: 3
+
+  TranscriptionJobsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: TranscriptionJobs
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: jobId
+          AttributeType: S
+        - AttributeName: batchId
+          AttributeType: S
+        - AttributeName: createdAt
+          AttributeType: S
+      KeySchema:
+        - AttributeName: jobId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: batchId-createdAt-index
+          KeySchema:
+            - AttributeName: batchId
+              KeyType: HASH
+            - AttributeName: createdAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  WhisperEc2SecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: whisper-ec2-sg
+      GroupDescription: Security group for Whisper t3.large CPU worker
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: !Ref AllowedSshCidr
+      SecurityGroupEgress:
+        - IpProtocol: -1
+          CidrIp: 0.0.0.0/0
+
+  # ==========================================================
+  # WEEK 2: EC2 t3.large SELF-HOSTED WHISPER WORKER
+  # ==========================================================
+  WhisperWorkerInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Ec2AmiId
+      InstanceType: t3.large
+      IamInstanceProfile: !Ref LabInstanceProfileName
+      InstanceInitiatedShutdownBehavior: stop
+      KeyName: !If [HasKeyPair, !Ref KeyPairName, !Ref "AWS::NoValue"]
+      SecurityGroupIds:
+        - !Ref WhisperEc2SecurityGroup
+      BlockDeviceMappings:
+        - DeviceName: /dev/sda1
+          Ebs:
+            VolumeSize: 30
+            VolumeType: gp3
+            DeleteOnTermination: true
+      Tags:
+        - Key: Name
+          Value: whisper-asr-worker-t3large
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          exec > /var/log/whisper-userdata.log 2>&1
+          apt-get update -y
+          apt-get install -y ffmpeg python3-pip python3-venv unzip
+          mkdir -p /opt/whisper-app /opt/whisper-models
+          chown -R ubuntu:ubuntu /opt/whisper-app /opt/whisper-models
+          cat << 'EOF' > /etc/whisper-worker.env
+          BUCKET_NAME=${AudioAndTranscriptsBucket}
+          QUEUE_URL=${AsrJobsQueue}
+          TABLE_NAME=${TranscriptionJobsTable}
+          AWS_DEFAULT_REGION=${AWS::Region}
+          MODEL_CACHE_DIR=/opt/whisper-models
+          EOF
+          echo "ubuntu ALL=(ALL) NOPASSWD: /sbin/shutdown" > /etc/sudoers.d/whisper-shutdown
+          chmod 440 /etc/sudoers.d/whisper-shutdown
+
+  # ==========================================================
+  # WEEK 2: 3 AWS LAMBDA FUNCTIONS (USING EXISTING LabRole)
+  # ==========================================================
+  PresignUploadFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: whisper-presign-upload
+      Runtime: python3.11
+      Handler: handler.lambda_handler
+      Role: !Ref LabRoleArn
+      Timeout: 15
+      MemorySize: 256
+      Code:
+        S3Bucket: !Ref AudioAndTranscriptsBucket
+        S3Key: !Sub "${CodeS3KeyPrefix}/presign_upload_${DeployVersionTag}.zip"
+      Environment:
+        Variables:
+          BUCKET_NAME: !Ref AudioAndTranscriptsBucket
+          TABLE_NAME: !Ref TranscriptionJobsTable
+          ALLOWED_ORIGIN: "*"
+
+  SubmitBatchFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: whisper-submit-batch
+      Runtime: python3.11
+      Handler: handler.lambda_handler
+      Role: !Ref LabRoleArn
+      Timeout: 15
+      MemorySize: 256
+      Code:
+        S3Bucket: !Ref AudioAndTranscriptsBucket
+        S3Key: !Sub "${CodeS3KeyPrefix}/submit_batch_${DeployVersionTag}.zip"
+      Environment:
+        Variables:
+          BUCKET_NAME: !Ref AudioAndTranscriptsBucket
+          QUEUE_URL: !Ref AsrJobsQueue
+          TABLE_NAME: !Ref TranscriptionJobsTable
+          EC2_WORKER_ID: !Ref WhisperWorkerInstance
+          ALLOWED_ORIGIN: "*"
+
+  GetJobsFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: whisper-get-jobs
+      Runtime: python3.11
+      Handler: handler.lambda_handler
+      Role: !Ref LabRoleArn
+      Timeout: 15
+      MemorySize: 256
+      Code:
+        S3Bucket: !Ref AudioAndTranscriptsBucket
+        S3Key: !Sub "${CodeS3KeyPrefix}/get_jobs_${DeployVersionTag}.zip"
+      Environment:
+        Variables:
+          BUCKET_NAME: !Ref AudioAndTranscriptsBucket
+          QUEUE_URL: !Ref AsrJobsQueue
+          TABLE_NAME: !Ref TranscriptionJobsTable
+          GSI_NAME: batchId-createdAt-index
+          EC2_WORKER_ID: !Ref WhisperWorkerInstance
+          ALLOWED_ORIGIN: "*"
+
+  # ==========================================================
+  # WEEK 2: API GATEWAY REST API + API KEY + USAGE PLAN
+  # ==========================================================
+  WhisperAsrApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: WhisperASRApi
+      EndpointConfiguration:
+        Types:
+          - REGIONAL
+
+  JobsResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref WhisperAsrApi
+      ParentId: !GetAtt WhisperAsrApi.RootResourceId
+      PathPart: jobs
+
+  PresignResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref WhisperAsrApi
+      ParentId: !Ref JobsResource
+      PathPart: presign
+
+  BatchResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref WhisperAsrApi
+      ParentId: !Ref JobsResource
+      PathPart: batch
+
+  # POST /jobs/presign & OPTIONS /jobs/presign
+  PresignPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref WhisperAsrApi
+      ResourceId: !Ref PresignResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${PresignUploadFunction.Arn}/invocations"
+
+  PresignOptionsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref WhisperAsrApi
+      ResourceId: !Ref PresignResource
+      HttpMethod: OPTIONS
+      AuthorizationType: NONE
+      ApiKeyRequired: false
+      MethodResponses:
+        - StatusCode: "200"
+          ResponseParameters:
+            method.response.header.Access-Control-Allow-Headers: true
+            method.response.header.Access-Control-Allow-Methods: true
+            method.response.header.Access-Control-Allow-Origin: true
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode": 200}'
+        IntegrationResponses:
+          - StatusCode: "200"
+            ResponseParameters:
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key'"
+              method.response.header.Access-Control-Allow-Methods: "'POST,OPTIONS'"
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+
+  # POST /jobs/batch & OPTIONS /jobs/batch
+  BatchPostMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref WhisperAsrApi
+      ResourceId: !Ref BatchResource
+      HttpMethod: POST
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${SubmitBatchFunction.Arn}/invocations"
+
+  BatchOptionsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref WhisperAsrApi
+      ResourceId: !Ref BatchResource
+      HttpMethod: OPTIONS
+      AuthorizationType: NONE
+      ApiKeyRequired: false
+      MethodResponses:
+        - StatusCode: "200"
+          ResponseParameters:
+            method.response.header.Access-Control-Allow-Headers: true
+            method.response.header.Access-Control-Allow-Methods: true
+            method.response.header.Access-Control-Allow-Origin: true
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode": 200}'
+        IntegrationResponses:
+          - StatusCode: "200"
+            ResponseParameters:
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key'"
+              method.response.header.Access-Control-Allow-Methods: "'POST,OPTIONS'"
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+
+  # GET /jobs & OPTIONS /jobs
+  JobsGetMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref WhisperAsrApi
+      ResourceId: !Ref JobsResource
+      HttpMethod: GET
+      AuthorizationType: NONE
+      ApiKeyRequired: true
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        Uri: !Sub "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GetJobsFunction.Arn}/invocations"
+
+  JobsOptionsMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref WhisperAsrApi
+      ResourceId: !Ref JobsResource
+      HttpMethod: OPTIONS
+      AuthorizationType: NONE
+      ApiKeyRequired: false
+      MethodResponses:
+        - StatusCode: "200"
+          ResponseParameters:
+            method.response.header.Access-Control-Allow-Headers: true
+            method.response.header.Access-Control-Allow-Methods: true
+            method.response.header.Access-Control-Allow-Origin: true
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode": 200}'
+        IntegrationResponses:
+          - StatusCode: "200"
+            ResponseParameters:
+              method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key'"
+              method.response.header.Access-Control-Allow-Methods: "'GET,OPTIONS'"
+              method.response.header.Access-Control-Allow-Origin: "'*'"
+
+  # Lambda Invoke Permissions for API Gateway
+  PresignLambdaPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref PresignUploadFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${WhisperAsrApi}/*/*"
+
+  SubmitBatchLambdaPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref SubmitBatchFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${WhisperAsrApi}/*/*"
+
+  GetJobsLambdaPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref GetJobsFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${WhisperAsrApi}/*/*"
+
+  # Note: bump logical ID if API methods/integrations are altered in Week 3
+  ApiDeploymentW2:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn:
+      - PresignPostMethod
+      - PresignOptionsMethod
+      - BatchPostMethod
+      - BatchOptionsMethod
+      - JobsGetMethod
+      - JobsOptionsMethod
+    Properties:
+      RestApiId: !Ref WhisperAsrApi
+
+  ApiDevStage:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      StageName: dev
+      RestApiId: !Ref WhisperAsrApi
+      DeploymentId: !Ref ApiDeploymentW2
+      MethodSettings:
+        - ResourcePath: "/*"
+          HttpMethod: "*"
+          ThrottlingRateLimit: 10
+          ThrottlingBurstLimit: 20
+
+  WhisperApiKey:
+    Type: AWS::ApiGateway::ApiKey
+    Properties:
+      Name: WhisperPortalKey
+      Enabled: true
+
+  WhisperUsagePlan:
+    Type: AWS::ApiGateway::UsagePlan
+    DependsOn: ApiDevStage
+    Properties:
+      UsagePlanName: WhisperUsagePlan
+      ApiStages:
+        - ApiId: !Ref WhisperAsrApi
+          Stage: dev
+      Throttle:
+        RateLimit: 10
+        BurstLimit: 20
+
+  WhisperUsagePlanKey:
+    Type: AWS::ApiGateway::UsagePlanKey
+    Properties:
+      KeyId: !Ref WhisperApiKey
+      KeyType: API_KEY
+      UsagePlanId: !Ref WhisperUsagePlan
+
+Outputs:
+  LabRoleArnUsed:
+    Value: !Ref LabRoleArn
+  AudioBucketName:
+    Value: !Ref AudioAndTranscriptsBucket
+  QueueUrl:
+    Value: !Ref AsrJobsQueue
+  QueueArn:
+    Value: !GetAtt AsrJobsQueue.Arn
+  DlqUrl:
+    Value: !Ref AsrJobsDLQ
+  TableName:
+    Value: !Ref TranscriptionJobsTable
+  Ec2SecurityGroupId:
+    Value: !Ref WhisperEc2SecurityGroup
+  Ec2WorkerId:
+    Value: !Ref WhisperWorkerInstance
+  ApiEndpoint:
+    Value: !Sub "https://${WhisperAsrApi}.execute-api.${AWS::Region}.amazonaws.com/dev"
+  ApiKeyId:
+    Value: !Ref WhisperApiKey
