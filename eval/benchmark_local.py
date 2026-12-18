@@ -6,7 +6,6 @@ from pathlib import Path
 from time import perf_counter
 
 import jiwer
-from worker.whisper_engine import load_model, transcribe
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +18,8 @@ def normalize(text):
 
 
 def main():
+    from worker.whisper_engine import load_model, transcribe
+
     with (DATA / "metadata.csv").open(encoding="utf-8-sig", newline="") as stream:
         samples = list(csv.DictReader(stream))
     rows = []
