@@ -23,7 +23,7 @@
 | Sinh viên | MSSV | Vai trò chính | Giờ thực tế | Commit / PR |
 | :--- | :---: | :--- | :---: | :--- |
 | **Dương Duy Vinh** *(Trưởng nhóm)* | `24110148` | Mở rộng dataset 35 mẫu, `ec2-setup.sh`, `worker.py`, `systemd`, chạy E2E & benchmark EC2 | `13,0 giờ` | [`1eef225`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/1eef225), [`cf629cc`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/cf629cc) ([PR #4](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/4)), [`f19140b`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/f19140b) |
-| **Lê Tuấn Thành** | `24110128` | Kế hoạch W2, 3 Lambda Handlers, nâng cấp `WhisperASRStack`, deploy CloudShell, test API/`LabRole`, cài EC2 Worker, Evidence | `7,0 giờ` *(theo worklog tại PR #5, chờ Thành xác nhận giờ cuối tuần)* | [`64daf39`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/64daf39), [`d0f4983`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/d0f4983) · [Minh chứng và worklog (09cba4c)](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/09cba4c) |
+| **Lê Tuấn Thành** | `24110128` | Kế hoạch W2, 3 Lambda Handlers, nâng cấp `WhisperASRStack`, deploy CloudShell, test API/`LabRole`, cài EC2 Worker, Evidence | `8,0 giờ` | [`64daf39`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/64daf39), [`d0f4983`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/d0f4983) · [Minh chứng và worklog (09cba4c)](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/09cba4c) |
 
 ### Chi tiết đầu việc từng thành viên
 - **Lê Tuấn Thành (`24110128`):**
