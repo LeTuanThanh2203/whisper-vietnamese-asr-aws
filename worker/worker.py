@@ -1,11 +1,13 @@
 """Process Vietnamese transcription jobs on the EC2 worker."""
 import argparse
+import io
 import json
 import logging
 import os
 import subprocess
 import tempfile
 import time
+import wave
 from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -17,6 +19,7 @@ import boto3
 import psutil
 from botocore.exceptions import ClientError
 from faster_whisper import WhisperModel
+from faster_whisper.audio import decode_audio
 
 
 LOG = logging.getLogger("whisper-worker")
@@ -274,12 +277,25 @@ class Worker:
                 idle_since = time.monotonic()
 
 
+def check_audio_decoder():
+    """Exercise the same PyAV path as model.transcribe before polling SQS."""
+    audio = io.BytesIO()
+    with wave.open(audio, "wb") as wav:
+        wav.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
+        wav.writeframes(bytes(32000))
+    audio.seek(0)
+    if len(decode_audio(audio, sampling_rate=16000)) != 16000:
+        raise RuntimeError("Expected one second of decoded mono audio")
+    LOG.info("Decoded test WAV at 16 kHz")
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser()
     parser.add_argument("--check-models", action="store_true")
     args = parser.parse_args()
     if args.check_models:
+        check_audio_decoder()
         for size in ("tiny", "base"):
             load_model(size)
     else:

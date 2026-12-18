@@ -22,8 +22,8 @@
 
 | Sinh viên | MSSV | Vai trò chính | Giờ thực tế | Commit / PR |
 | :--- | :---: | :--- | :---: | :--- |
-| **Dương Duy Vinh** *(Trưởng nhóm)* | `24110148` | Mở rộng dataset 35 mẫu, `ec2-setup.sh`, `worker.py`, `systemd`, chạy E2E & benchmark EC2 | `[Điền tổng giờ thực tế — ≥ 8h và bù 6h W1]` | [`1eef225`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/1eef225), [`cf629cc`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/cf629cc) ([PR #4](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/4)) |
-| **Lê Tuấn Thành** | `24110128` | Kế hoạch W2, 3 Lambda Handlers, nâng cấp `WhisperASRStack`, deploy CloudShell, test API/`LabRole`, cài EC2 Worker, Evidence | `7,0 giờ` *(đang làm tiếp test E2E 5 file, cập nhật tổng ≥ 8h cuối buổi)* | [`64daf39`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/64daf39), [`d0f4983`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/d0f4983) *(cập nhật tiếp commit evidence/worklog)* |
+| **Dương Duy Vinh** *(Trưởng nhóm)* | `24110148` | Mở rộng dataset 35 mẫu, `ec2-setup.sh`, `worker.py`, `systemd`, chạy E2E & benchmark EC2 | `13,0 giờ` | [`1eef225`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/1eef225), [`cf629cc`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/cf629cc) ([PR #4](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/4)), [`f19140b`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/f19140b) |
+| **Lê Tuấn Thành** | `24110128` | Kế hoạch W2, 3 Lambda Handlers, nâng cấp `WhisperASRStack`, deploy CloudShell, test API/`LabRole`, cài EC2 Worker, Evidence | `7,0 giờ` *(theo worklog tại PR #5, chờ Thành xác nhận giờ cuối tuần)* | [`64daf39`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/64daf39), [`d0f4983`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/d0f4983) · [Minh chứng và worklog (09cba4c)](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/09cba4c) |
 
 ### Chi tiết đầu việc từng thành viên
 - **Lê Tuấn Thành (`24110128`):**
@@ -34,15 +34,16 @@
   - Hoàn thành **5 phép thử độc lập (Bước 4.1)** trên trình duyệt & AWS Console: (1) truy cập trực tiếp URL không có `x-api-key` nhận `403 Forbidden`; (2) test `POST /jobs/presign` (`200`, sinh `jobId` & `uploadUrl`, ghi `PENDING_UPLOAD` vào DynamoDB); (3) upload file test lên S3 `raw-audio/batch-w2-test-01/`; (4) test `POST /jobs/batch` kiểm chứng S3 `head_object`, chuyển DynamoDB `QUEUED`, đẩy SQS `Messages available = 1` và **test thực tế quyền `ec2:StartInstances` của `LabRole`** (trả `"workerState": "starting_from_stopped"`, EC2 tự chuyển `Stopped → Pending → Running`); (5) test `GET /jobs?batchId=batch-w2-test-01` (`200`, query GSI trả `QUEUED`). Sau test đã Purge SQS và Stop EC2.
   - Cài đặt & kích hoạt Worker lên `EC2 t3.large` qua trình duyệt: chạy `sudo bash worker/ec2-setup.sh` (tải sẵn `tiny`/`base` vào `/opt/whisper-models/`), bổ sung `AUTO_STOP=1` vào `/etc/whisper-worker.env` và bật `systemd` (`systemctl enable --now whisper-worker` → `active (running)`, `Polling SQS, auto_stop=True`).
   - Chụp và lưu 9 ảnh minh chứng giai đoạn hạ tầng, test độc lập & setup EC2 Worker (`01_lambda_functions.jpg`, `02_api_gateway_stage.jpg`, `03_ec2_t3large_worker.jpg`, `test_01`..`test_05`, `e2e_01_worker_active.jpg`) tại `docs/evidence/week2/`.
-  - *(Đang thực hiện tiếp):* Chạy End-to-End 5 file `.wav` thật trên AWS Console (Bước 4.2), chụp Ảnh 4–6 & merge PR vào `main`.
+  - Đã đưa phần hạ tầng và minh chứng vào nhánh chính qua [PR #5](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/5). Kết quả chạy hai lô 5 file của Vinh được ghi riêng bên dưới.
   - *Link commit/PR:*
     - [3 AWS Lambda Handlers (`64daf39`)](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/64daf39)
     - [CloudFormation Stack Upgrade & Deploy Script (`d0f4983`)](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/d0f4983) · [Merge PR #4 vào nhánh Thanh (`f70013c`)](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/f70013c)
 
 - **Dương Duy Vinh (`24110148`):**
-  - Hoàn thiện script dựng tập dữ liệu 35 đoạn tiếng Việt cho 5 kịch bản ([`eval/build_week2_dataset.py`](../../eval/build_week2_dataset.py), [`eval/dataset/metadata.csv`](../../eval/dataset/metadata.csv) + ground truth `01.txt`..`35.txt`).
+  - Hoàn thiện script dựng tập dữ liệu 35 mẫu âm thanh cho 5 kịch bản ([`eval/build_week2_dataset.py`](../../eval/build_week2_dataset.py), [`eval/dataset/metadata.csv`](../../eval/dataset/metadata.csv) + ground truth `01.txt`..`35.txt`).
   - Viết script cài đặt EC2 ([`worker/ec2-setup.sh`](../../worker/ec2-setup.sh)), service systemd ([`worker/whisper-worker.service`](../../worker/whisper-worker.service) đã nạp `/etc/whisper-worker.env`) và hoàn chỉnh worker xử lý SQS → `ffmpeg` → `faster-whisper` → S3 `.txt`/`.srt`/`.json` → DynamoDB Lease `240s` → Auto-Stop `180s` ([`worker/worker.py`](../../worker/worker.py)).
-  - *(Đang cập nhật tiếp):* Chạy benchmark mới trên `EC2 t3.large`, hoàn thiện test E2E cùng Thành và bổ sung minh chứng.
+  - Kiểm tra hai mô hình qua Session Manager, bật dịch vụ bằng systemd, gửi thử `01.wav` từ PowerShell và khắc phục lỗi đọc WAV. Đã ghim phiên bản PyAV và bổ sung bước kiểm tra giải mã khi cài đặt trong [`f19140b`](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/f19140b).
+  - Chạy 5 file cho mỗi mô hình trên EC2, đối chiếu 10 kết quả API với DynamoDB, TXT, SRT và JSON trên S3. Kiểm chứng Auto-Stop sau 180 giây và gọi lại Lambda khi job còn chờ. [Số đo và cách tính](../evidence/week2/ec2/README.md).
   - *Link commit/PR:*
     - [Week 2 Dataset & EC2 Setup (`1eef225`)](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/1eef225) · [SQS Worker Implementation (`cf629cc`)](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/cf629cc) · [Merge PR #4 (`73a85e8`)](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/73a85e8)
 
@@ -56,7 +57,12 @@
 | **CloudFormation (`WhisperASRStack`)** | Nâng cấp tại chỗ bằng `infra/template.yaml` qua AWS CloudShell → **`UPDATE_COMPLETE`** | Region `us-east-1`, giữ nguyên 5 Logical IDs W1, không tạo `AWS::IAM::Role`, gắn đủ 3 Tags (`Project`, `Owner`, `Environment`) |
 | **API Gateway (`WhisperASRApi`)** | Tạo Stage **`dev`**, `WhisperPortalKey` + `WhisperUsagePlan`; test truy cập ngoài không có `x-api-key` trả `403 Forbidden`; pass `POST /jobs/presign`, `POST /jobs/batch`, `GET /jobs` | Bật `ApiKeyRequired: true` trên 3 route chính; `OPTIONS` tắt API Key để mở CORS |
 | **`EC2 t3.large` & Quyền `LabRole`** | Khởi tạo `whisper-asr-worker-t3large` (`t3.large`, `LabInstanceProfile`, EBS `30 GiB gp3`, `Shutdown=stop`). **Đã test thật quyền `ec2:StartInstances`:** trả `"workerState": "starting_from_stopped"`, EC2 tự khởi động `Stopped → Pending → Running` | Trong giới hạn ≤ `large` & ≤ `100 GB` EBS; đã Stop instance và Purge SQS ngay sau Bước 4.1 |
-| **Whisper Worker & Test E2E 5 file** | Đã cài `worker.py` (`cf629cc`), tải sẵn `tiny`/`base`, thêm `AUTO_STOP=1` và bật dịch vụ `whisper-worker` (`active (running)`, `auto_stop=True`) trên `EC2 t3.large`; `[Đang tiến hành chạy test E2E 5 file .wav thật]` | Kiểm chứng luồng `S3 → SQS → EC2 → DynamoDB/S3` và `Auto-Stop` sau `180s` |
+| **Whisper Worker và kiểm thử 5 file** | `tiny` đạt 5/5, `base` đạt 5/5. RTF trung bình lần lượt là 0,2322 và 0,3485. Mỗi job sinh TXT, SRT và JSON một dòng. | `AUTO_STOP=1`, log ghi nhận 180 giây rỗi và EC2 về `Stopped`. |
+| **Đánh thức khi có job chờ** | Sau khi worker bắt đầu tắt, job mới ở `QUEUED`. Lần kiểm tra tiếp theo trả `starting_from_stopped`. Worker khởi động lại và hoàn tất job trong 4.395 ms. | Trên AWS quan sát được khởi động lại. Phản hồi `stopping` được kiểm tra riêng bằng mô phỏng. |
+
+### So sánh hai mô hình trên EC2 t3.large
+
+Cùng 5 file đọc tiếng Việt dài tổng cộng 54,66 giây, `tiny` dùng 11,824 giây, WER 45,24% và CER 25,77%. Với `base`, thời gian là 18,507 giây, WER 23,81% và CER 11,43%. **Base giảm 21,43 điểm phần trăm WER với chi phí thêm 6,683 giây xử lý.** Kết quả chỉ áp dụng cho nhóm mẫu đọc này. WER và CER tính ngoại tuyến theo văn bản tham chiếu, không tính các lượt thử lại và đánh thức EC2 vào hai lô.
 
 - **Kết quả kiểm tra thực tế quyền `LabRole` (`ec2:StartInstances` — bổ sung theo nhận xét Tuần 1):** Đạt. Khi `whisper-asr-worker-t3large` ở trạng thái `Stopped`, gọi `POST /jobs/batch` qua Lambda `whisper-submit-batch` (chạy bằng `LabRole`) trả `"workerState": "starting_from_stopped"` và instance tự chuyển `Stopped → Pending → Running` trên EC2 Console ([minh chứng `test_04_batch_labrole_ec2.jpg`](../evidence/week2/test_04_batch_labrole_ec2.jpg)).
 
@@ -66,6 +72,7 @@
 
 | Sự cố thực tế | Nguyên nhân gốc rễ | Cách xử lý đã áp dụng |
 | :--- | :--- | :--- |
+| **Worker lỗi khi đọc 01.wav** | Sau bước FFmpeg, PyAV 19.1.0 từ chối đối số `metadata_errors` mà faster-whisper 1.2.1 truyền vào `av.open`. | Dừng dịch vụ, cài `av==18.1.1` trong venv, chạy `pip check` và bật lại. SQS giao lại cùng job lần thứ hai, hoàn tất trong 2.773 ms. Thêm kiểm thử giải mã WAV để phát hiện lỗi sớm. |
 | **Lỗi kiểm tra kiểu `fileSize` với `bool` và tên file kèm đường dẫn ở `presign_upload`** | Trong Python, `bool` kế thừa `int` nên `isinstance(True, (int, float))` trả `True`; tên file client có thể chứa `../`. | Chặn tường minh `isinstance(file_size, bool)` và chuẩn hóa `os.path.basename()` trước khi kiểm tra đuôi file. |
 | **Rủi ro xung đột `StageKeys` API Key & lỗi đường dẫn chạy `deploy.ps1`** | Khai báo đồng thời `StageKeys` trên `ApiKey` và `ApiStages` trên `UsagePlan` dễ kẹt lúc deploy; script phụ thuộc thư mục đứng khi chạy. | Gắn stage tập trung qua `UsagePlan` + `UsagePlanKey` và dùng `$PSScriptRoot` trong `deploy.ps1`. |
 | **Lỗi `git clone` trên AWS CloudShell hỏi Username/Password và dán chồng lệnh vào prompt `Password:`** | Lệnh clone nháp dùng sai URL repo (`Vinh24110148/...` không công khai) nên Git dừng chờ nhập tài khoản, khiến cụm lệnh dán tiếp theo bị nuốt vào chuỗi mật khẩu. | Nhấn `Ctrl + C` về dấu nhắc sạch, xóa thư mục dở và chạy lại đúng URL repo công khai `LeTuanThanh2203/whisper-vietnamese-asr-aws.git` (`update-stack` thành công). |
@@ -95,7 +102,8 @@
   - [Test 5 – `GET /jobs?batchId=batch-w2-test-01` qua GSI (`QUEUED`)](../evidence/week2/test_05_get_jobs_queued.jpg)
 - **Ảnh setup Worker trên `EC2 t3.large` (`docs/evidence/week2/`):**
   - [Setup Worker – `systemd active (running)` & `Polling SQS, auto_stop=True`](../evidence/week2/e2e_01_worker_active.jpg)
-- *(Bổ sung tiếp sau Bước 4.2 & Merge PR):* `04_worker_autostop_logs`, `05_s3_dynamodb_outputs`, `06_github_commits_w2` và các ảnh E2E.
+- **Kết quả EC2 của Vinh** gồm [10 đầu ra đã bỏ định danh](../evidence/week2/ec2/results.jsonl), [số đo từng file](../evidence/week2/ec2/metrics.csv), [tổng hợp](../evidence/week2/ec2/summary.csv) và [chương trình tính điểm](../../eval/score_week2.py).
+- **Minh chứng trong ZIP của nhóm** gồm nhật ký và ảnh Auto-Stop (04), S3 và DynamoDB (05), [lịch sử commit trên main](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commits/main/) (06). Các ảnh Console bổ sung chỉ lưu trong hồ sơ nộp bài.
 
 ---
 
@@ -107,6 +115,6 @@
 | | `Antigravity` | **3 AWS Lambda Handlers & Unit Test:** Sinh khung code Python 3.11 (`presign_upload`, `submit_batch`, `get_jobs`) và bộ unit test cục bộ mock `boto3` để kiểm tra luồng xử lý. | **Kiểm tra logic & Commit (`64daf39`):** Tự kiểm tra các điều kiện biên (chặn `bool`/path traversal, `head_object <= 50 MB`, `ConditionExpression` `409`, GSI `batchId`, timeout `960s`, `DecimalEncoder`) và tự `commit`/`push` bằng tài khoản cá nhân `24110128`. |
 | | `Antigravity` | **CloudFormation & Script Deploy (`infra/template.yaml`, `deploy.ps1`):** Sinh khung YAML nâng cấp `WhisperASRStack` (3 Lambda, API Gateway + API Key, EC2 `t3.large`) và lệnh đóng gói `.zip` / `update-stack` cho AWS CloudShell. | **Triển khai thật trên AWS (`d0f4983`):** Tự bật phiên **AWS Learner Lab (`us-east-1`)**, kiểm tra không tạo IAM User/Role, truyền `LabRoleArn` và giữ nguyên 5 Logical IDs W1; tự thao tác **AWS CloudShell** đóng 3 file `.zip` đẩy lên S3 `deploy-artifacts/` và chạy `aws cloudformation update-stack` đạt **`UPDATE_COMPLETE`**; kiểm tra tài nguyên & 3 Tags trên Console kèm chụp Ảnh 1–3. |
 | | `Antigravity` | **Kiểm thử API, `LabRole` & Setup EC2 Worker:** Đề xuất 5 phép thử Bước 4.1 trên AWS Console, hỗ trợ chẩn đoán `s3.head_object` (`400`) / `ConditionExpression` (`409`), và cung cấp lệnh cấu hình `ec2-setup.sh` + `AUTO_STOP=1` + `systemd` cho EC2. | **Thực thi test thật, Cài EC2 & Minh chứng:** Tự chạy 5 phép thử trên AWS Console, kiểm chứng quyền `ec2:StartInstances` của `LabRole` (`starting_from_stopped`), trực tiếp cài & bật service `whisper-worker` trên `EC2 t3.large` (`active (running)`, `auto_stop=True`), và tự chụp 9 ảnh minh chứng đủ Account ID, Region, thời gian thực. |
-| **Dương Duy Vinh**<br>(`24110148`) | `[Vinh điền công cụ AI hoặc "Không sử dụng"]` | `[Vinh bổ sung phần AI hỗ trợ cho dataset 35 mẫu / ec2-setup.sh / worker.py nếu có]` | `[Vinh tự kiểm tra, cài đặt trên EC2 t3.large, chạy benchmark/test E2E và tự commit bằng tài khoản cá nhân]` |
+| **Dương Duy Vinh**<br>(`24110148`) | ChatGPT / Codex | Hỗ trợ viết mã dựng dữ liệu, cài EC2, worker, kiểm thử và phân tích lỗi PyAV. Theo ủy quyền, Codex bật Auto-Stop, chạy hai lô trên AWS, kiểm tra đầu ra, tính điểm, tổng hợp minh chứng, cập nhật báo cáo và thao tác GitHub. | Vinh trực tiếp kiểm tra stack, khởi động EC2, vào Session Manager, kiểm tra mô hình, bật dịch vụ, tải 01.wav từ PowerShell, đọc log lỗi và đổi PyAV sang 18.1.1. Vinh xác nhận 13 giờ làm việc. |
 
-- **Cam kết vận hành thật & vấn đáp:** Tất cả tài nguyên Tuần 2 đều triển khai và chạy thực tế trên **AWS Academy Learner Lab (`us-east-1`, Account `654654266887`)**, dùng `LabRole`/`LabInstanceProfile`, gắn đủ 3 Tags (`Project`, `Owner`, `Environment`), dừng `EC2 t3.large` ngay sau mỗi buổi test và có đầy đủ ảnh chụp hiển thị **Account ID, Region và thời gian thực**.
+- **Phạm vi minh chứng** gồm dữ liệu thực từ AWS Academy Learner Lab và các kiểm thử cục bộ được ghi riêng. Nhật ký EC2 theo UTC, bảng thời gian trong báo cáo dùng giờ Việt Nam (UTC+7).
