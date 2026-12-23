@@ -451,6 +451,169 @@ Resources:
       KeyType: API_KEY
       UsagePlanId: !Ref WhisperUsagePlan
 
+  # ==========================================================
+  # WEEK 3: CLOUDWATCH DASHBOARD (4 WIDGETS) & 2 ALARMS
+  # ==========================================================
+  WhisperAsrDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: WhisperASR-Dashboard
+      DashboardBody:
+        Fn::Sub: |
+          {
+            "widgets": [
+              {
+                "type": "metric",
+                "x": 0,
+                "y": 0,
+                "width": 12,
+                "height": 6,
+                "properties": {
+                  "title": "1. API Gateway (WhisperASRApi - dev)",
+                  "region": "${AWS::Region}",
+                  "view": "timeSeries",
+                  "stacked": false,
+                  "stat": "Sum",
+                  "period": 300,
+                  "metrics": [
+                    [ "AWS/ApiGateway", "Count", "ApiName", "WhisperASRApi", "Stage", "dev" ],
+                    [ ".", "4XXError", ".", ".", ".", "." ],
+                    [ ".", "5XXError", ".", ".", ".", "." ]
+                  ]
+                }
+              },
+              {
+                "type": "metric",
+                "x": 12,
+                "y": 0,
+                "width": 12,
+                "height": 6,
+                "properties": {
+                  "title": "2. AWS Lambda (Invocations, Errors & Duration)",
+                  "region": "${AWS::Region}",
+                  "view": "timeSeries",
+                  "stacked": false,
+                  "period": 300,
+                  "metrics": [
+                    [ "AWS/Lambda", "Invocations", "FunctionName", "whisper-presign-upload", { "stat": "Sum" } ],
+                    [ ".", "Invocations", ".", "whisper-submit-batch", { "stat": "Sum" } ],
+                    [ ".", "Invocations", ".", "whisper-get-jobs", { "stat": "Sum" } ],
+                    [ ".", "Errors", ".", "whisper-presign-upload", { "stat": "Sum", "color": "#d62728" } ],
+                    [ ".", "Errors", ".", "whisper-submit-batch", { "stat": "Sum", "color": "#ff7f0e" } ],
+                    [ ".", "Errors", ".", "whisper-get-jobs", { "stat": "Sum", "color": "#e377c2" } ],
+                    [ ".", "Duration", ".", "whisper-submit-batch", { "stat": "Average", "yAxis": "right" } ]
+                  ]
+                }
+              },
+              {
+                "type": "metric",
+                "x": 0,
+                "y": 6,
+                "width": 12,
+                "height": 6,
+                "properties": {
+                  "title": "3. Amazon SQS (Main Queue vs DLQ)",
+                  "region": "${AWS::Region}",
+                  "view": "timeSeries",
+                  "stacked": false,
+                  "stat": "Maximum",
+                  "period": 60,
+                  "metrics": [
+                    [ "AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", "asr-jobs-queue" ],
+                    [ ".", "NumberOfMessagesSent", ".", "asr-jobs-queue", { "stat": "Sum" } ],
+                    [ ".", "ApproximateNumberOfMessagesVisible", ".", "asr-jobs-dlq", { "color": "#d62728" } ]
+                  ]
+                }
+              },
+              {
+                "type": "metric",
+                "x": 12,
+                "y": 6,
+                "width": 12,
+                "height": 6,
+                "properties": {
+                  "title": "4. EC2 t3.large Worker (CPUUtilization & CPUCreditBalance)",
+                  "region": "${AWS::Region}",
+                  "view": "timeSeries",
+                  "stacked": false,
+                  "stat": "Average",
+                  "period": 300,
+                  "metrics": [
+                    [ "AWS/EC2", "CPUUtilization", "InstanceId", "${WhisperWorkerInstance}" ],
+                    [ ".", "CPUCreditBalance", ".", "${WhisperWorkerInstance}", { "yAxis": "right" } ],
+                    [ ".", "NetworkIn", ".", "${WhisperWorkerInstance}", { "stat": "Sum", "yAxis": "right" } ],
+                    [ ".", "NetworkOut", ".", "${WhisperWorkerInstance}", { "stat": "Sum", "yAxis": "right" } ]
+                  ]
+                }
+              }
+            ]
+          }
+
+  DlqNotEmptyAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: WhisperASR-DLQ-NotEmpty
+      AlarmDescription: Alert when any failed ASR message enters asr-jobs-dlq
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt AsrJobsDLQ.QueueName
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  LambdaErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: WhisperASR-Lambda-Errors
+      AlarmDescription: Alert when total errors across the 3 Whisper Lambda functions >= 1
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      Metrics:
+        - Id: e1
+          Expression: "m1+m2+m3"
+          Label: TotalLambdaErrors
+          ReturnData: true
+        - Id: m1
+          MetricStat:
+            Metric:
+              Namespace: AWS/Lambda
+              MetricName: Errors
+              Dimensions:
+                - Name: FunctionName
+                  Value: !Ref PresignUploadFunction
+            Period: 300
+            Stat: Sum
+          ReturnData: false
+        - Id: m2
+          MetricStat:
+            Metric:
+              Namespace: AWS/Lambda
+              MetricName: Errors
+              Dimensions:
+                - Name: FunctionName
+                  Value: !Ref SubmitBatchFunction
+            Period: 300
+            Stat: Sum
+          ReturnData: false
+        - Id: m3
+          MetricStat:
+            Metric:
+              Namespace: AWS/Lambda
+              MetricName: Errors
+              Dimensions:
+                - Name: FunctionName
+                  Value: !Ref GetJobsFunction
+            Period: 300
+            Stat: Sum
+          ReturnData: false
+
 Outputs:
   LabRoleArnUsed:
     Value: !Ref LabRoleArn
@@ -472,3 +635,9 @@ Outputs:
     Value: !Sub "https://${WhisperAsrApi}.execute-api.${AWS::Region}.amazonaws.com/dev"
   ApiKeyId:
     Value: !Ref WhisperApiKey
+  DashboardName:
+    Value: !Ref WhisperAsrDashboard
+  DlqAlarmName:
+    Value: !Ref DlqNotEmptyAlarm
+  LambdaErrorsAlarmName:
+    Value: !Ref LambdaErrorsAlarm
