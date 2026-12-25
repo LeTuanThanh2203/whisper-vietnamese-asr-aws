@@ -52,7 +52,7 @@
 | Hạng mục | Kết quả / Trạng thái | Ghi chú tuân thủ Learner Lab |
 | :--- | :--- | :--- |
 | **API Throttling** | Cấu hình `ThrottlingRateLimit: 10`, `ThrottlingBurstLimit: 20` trên `ApiDevStage` | Áp dụng đúng stage `dev` của `WhisperASRApi` (`us-east-1`) |
-| **Bộ script test W3** | Đã có `tests/test_throttling.py`, `tests/test_idempotency.py`, `tests/test_dlq_corrupt.py` (`1bf5517`) | `[Chờ chạy kiểm thử trực tiếp và chụp minh chứng lưu docs/evidence/week3/]` |
+| **Bộ script test W3** | Đã chạy `tests/test_throttling.py` PASS (`{200: 36, 429: 24}`); chưa chạy được `test_idempotency.py` và `test_dlq_corrupt.py` | Tài khoản Learner Lab bị `deactivated` (`voc-cancel-cred`) ngay sau bài test Throttling |
 | **CloudWatch Dashboard** | Đã khai báo `WhisperAsrDashboard` (4 widgets, có `CPUCreditBalance`) trong `infra/template.yaml` | `[Chờ deploy update-stack trên AWS CloudShell & chụp ảnh Console]` |
 | **CloudWatch Alarms** | Đã khai báo `WhisperASR-DLQ-NotEmpty` & `WhisperASR-Lambda-Errors` (`TreatMissingData: notBreaching`) | Không tạo IAM Role/User mới, gắn trên tài nguyên sẵn có trong `WhisperASRStack` |
 | **Amazon Athena** | `[Kế hoạch Chặng 2 — chưa triển khai]` | — |
@@ -65,7 +65,7 @@
 
 | Sự cố thực tế | Nguyên nhân gốc rễ | Cách xử lý đã áp dụng |
 | :--- | :--- | :--- |
-| `[Ghi nhận nếu phát sinh khi deploy update-stack CloudWatch hoặc chạy 3 script test trên AWS]` | — | — |
+| Bước test sau `test_throttling.py` (`{200: 36, 429: 24}`) bị lỗi, nên mới chỉ test xong Throttling | Cả 2 tài khoản Learner Lab (`654654266887`, `876281167102`) bị `deactivated` (`policy/voc-cancel-cred`) | Chưa bấm `Reset`; đã gửi email báo GVHD và sẽ chạy bổ sung 2 test còn lại khi có tài khoản Lab hoạt động |
 
 ---
 
