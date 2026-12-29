@@ -1,0 +1,11 @@
+model,scenario,files,audio_sec,processing_sec,overall_rtf,corpus_wer,corpus_cer,non_speech_false_positives
+tiny,read_speech,10,125.76,8.689997,0.0691,0.60472973,0.3086233,
+tiny,long_speech,8,274.62,19.046607,0.069356,0.67467949,0.47705096,
+tiny,background_noise,6,85.26,10.676273,0.12522,0.90384615,0.52783726,
+tiny,english_terms,6,112.74,5.664194,0.050241,0.65073529,0.33805031,
+tiny,non_speech,5,25.0,0.140599,0.005624,,,0
+base,read_speech,10,125.76,11.811069,0.093918,0.40540541,0.20347958,
+base,long_speech,8,274.62,21.136593,0.076967,0.49358974,0.27249729,
+base,background_noise,6,85.26,8.158656,0.095691,0.59615385,0.31477516,
+base,english_terms,6,112.74,11.732539,0.104067,0.54779412,0.32625786,
+base,non_speech,5,25.0,0.14489,0.005796,,,0

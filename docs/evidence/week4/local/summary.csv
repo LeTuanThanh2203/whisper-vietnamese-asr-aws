@@ -1,0 +1,3 @@
+model,files,audio_sec,processing_sec,mean_rtf,overall_rtf,speech_files,corpus_wer,corpus_cer,non_speech_false_positives,peak_process_mib,model_load_sec
+tiny,35,623.38,44.21767,0.068287,0.070932,30,0.68928571,0.42112788,0,293.85,3.171
+base,35,623.38,52.983747,0.080506,0.084994,30,0.50071429,0.275139,0,326.83,0.84

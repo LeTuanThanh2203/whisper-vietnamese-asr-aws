@@ -1,0 +1,21 @@
+{
+  "environment": "local",
+  "started_utc": "2026-12-29T14:19:56.309729+00:00",
+  "os": "Windows",
+  "architecture": "AMD64",
+  "python": "3.11.9",
+  "packages": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.9.2",
+    "av": "18.1.1",
+    "jiwer": "4.0.0",
+    "psutil": "7.2.2"
+  },
+  "device": "cpu",
+  "compute_type": "int8",
+  "cpu_threads": 2,
+  "language": "vi",
+  "beam_size": 5,
+  "vad_filter": true,
+  "model_load_in_rtf": false
+}
