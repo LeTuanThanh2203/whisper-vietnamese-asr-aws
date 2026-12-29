@@ -1,127 +1,92 @@
-# Báo cáo & Worklog Tuần 3 (19/12/2026 – 25/12/2026)
+# Worklog tuần 3 · 19/12/2026 – 25/12/2026
 
-> **Bản nháp ngày 24/12/2026.** Phần của Thành lấy từ [worklog nhánh Thanh](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/blob/0972a3e3e90d0432bcee4a6b66d1367d166f46b0/docs/worklogs/week3.md) ngày 23/12. Phần của Vinh mới kiểm thử trên máy. Kết quả mô phỏng không dùng để báo cáo hiệu năng AWS.
+**Vietnamese Speech Recognition with Self-Hosted Whisper**<br>
+Điện toán đám mây · Đợt 2 · Học kỳ I năm học 2026–2027<br>
+Giảng viên hướng dẫn · TS. Huỳnh Xuân Phụng<br>
+AWS Academy Learner Lab · us-east-1 · [Mã nguồn ngày 25/12 · 8685941](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/tree/8685941356f0a10784e233118f40a62bf72f3408)
 
-| Thông tin chung | Chi tiết |
-| :--- | :--- |
-| **Đề tài** | Vietnamese Speech Recognition with Self-Hosted Whisper (Group: AI/ML) |
-| **Học phần** | Điện toán đám mây (Cloud Computing) — Đợt 2, HK1 2026–2027 |
-| **Giảng viên hướng dẫn** | TS. Huỳnh Xuân Phụng |
-| **Môi trường AWS** | AWS Academy Learner Lab (`us-east-1`, `LabRole` & `LabInstanceProfile`) |
-| **Repository GitHub** | https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws |
-
----
+Trên AWS, API Gateway đã giới hạn 24 trong 60 yêu cầu thử nghiệm. Trên máy cá nhân, bài thử Chrome và 6 bài thử Python đều đạt. Do không đăng nhập được vào AWS Academy Learner Lab, Vinh phải lùi việc kiểm thử web trên AWS, chạy hai mô hình trên EC2 và truy vấn Athena sang tuần 4.
 
 ## 1. Mục tiêu tuần
-- Bật Rate Limiting / Throttling trên API Gateway (`10 req/s`, `Burst = 20`) và viết 3 script kiểm thử bảo mật & độ tin cậy (`tests/test_throttling.py`, `tests/test_idempotency.py`, `tests/test_dlq_corrupt.py`).
-- Nâng cấp `infra/template.yaml` (stack `WhisperASRStack`) bổ sung **CloudWatch Dashboard** 4 widgets (gồm `CPUCreditBalance` của EC2 `t3.large`) và **2 CloudWatch Alarms** (`WhisperASR-DLQ-NotEmpty`, `WhisperASR-Lambda-Errors`).
-- Thiết lập Amazon Athena (`whisper_asr_db.asr_jobs_analytics`) truy vấn dữ liệu phân tích trên S3 (`analytics-data/`) với 5 câu SQL.
-- Xây dựng **Web Batch ASR Portal** chạy local (Live Server) kết nối API Gateway + API Key để thao tác trọn luồng Upload → Batch Submit → Theo dõi trạng thái & kết quả.
-- Hoàn thiện benchmark đủ **35 mẫu / 5 kịch bản** trên EC2 `t3.large` (so sánh `tiny` vs `base` về WER/CER/RTF) và cập nhật README, worklog, minh chứng Tuần 3.
 
----
+Tuần này, hai thành viên tập trung vào việc gửi nhiều tệp âm thanh từ trình duyệt, so sánh Whisper Tiny và Base trên 35 mẫu và kiểm tra cách hệ thống xử lý yêu cầu dồn dập, tác vụ trùng và tệp lỗi.
 
-## 2. Công việc, Số giờ thực tế & Lịch sử Git
+## 2. Phân công và nhật ký thực hiện
 
-| Sinh viên | MSSV | Vai trò chính | Giờ thực tế | Commit / PR |
-| :--- | :--- | :--- | :--- | :--- |
-| **Dương Duy Vinh** *(Trưởng nhóm)* | 24110148 | Web, benchmark 35 mẫu trên hai mô hình, phân tích với Athena | Chờ Vinh xác nhận giờ thực tế | [Web và kiểm thử](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/73eb0e67c26707e198acf749cb10ce0ce2b6ffcb) · [Benchmark và SQL](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/6d1a958a4826db3e1369611e5b33d680803afef2) · [PR #9](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/9) |
-| **Lê Tuấn Thành** | 24110128 | API Throttling + 3 script kiểm thử W3, CloudWatch Dashboard & 2 Alarms (`infra/template.yaml`), phối hợp kiểm tra khi chạy lô | `[Đang cập nhật — hiện tại ~4.5 giờ tính tới Bước 3]` | `1bf5517` · [0972a3e](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/0972a3e3e90d0432bcee4a6b66d1367d166f46b0) |
-| **Dương Duy Vinh** *(Trưởng nhóm)* | 24110148 | Benchmark đủ 35 mẫu/5 kịch bản trên EC2, Athena/Portal *(theo phân công Chặng 2–3)* | `[Đang cập nhật — tối thiểu >= 8 giờ]` | `[Bổ sung khi Vinh commit]` |
-| **Lê Tuấn Thành** | 24110128 | API Throttling + 3 script kiểm thử W3, CloudWatch Dashboard & 2 Alarms (`infra/template.yaml`), Athena/Web Portal | `[Đang cập nhật — hiện tại ~4.5 giờ tính tới Bước 3]` | `1bf5517` *(và commit Bước 3 đang push)* |
+| Thành viên | MSSV | Phần việc | Giờ | Pull request đến hết ngày 25/12 |
+| --- | --- | --- | --- | --- |
+| Dương Duy Vinh | 24110148 | Trưởng nhóm, phụ trách web, đánh giá mô hình và SQL. | 9 | [#9](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/9) · nháp |
+| Lê Tuấn Thành | 24110128 | Kiểm thử trên AWS và cấu hình CloudWatch. | 9 | [#10](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/10) · đã gộp |
 
-### Chi tiết đầu việc từng thành viên
+Tổng thời gian là **18 giờ công**, mỗi thành viên 9 giờ. Các mốc dưới đây là thời điểm ghi nhận commit theo giờ Việt Nam (UTC+7).
 
-#### **Lê Tuấn Thành (24110128):** *(Cập nhật tới Bước 3 — Thứ Tư 23/12/2026)*
-- **Bước 1–2 (Chặng 1 — ~2.5 giờ):**
-  - Bật Throttling API Gateway (`ThrottlingRateLimit: 10`, `ThrottlingBurstLimit: 20` trên `ApiDevStage` trong `infra/template.yaml`).
-  - Viết 3 script kiểm thử tại `tests/`: `test_throttling.py` (kiểm tra giới hạn tốc độ API Gateway), `test_idempotency.py` (kiểm tra chống trùng job / DynamoDB), và `test_dlq_corrupt.py` (kiểm tra đẩy message lỗi vào `asr-jobs-dlq`). Đã push commit `1bf5517` lên nhánh `Thanh`.
-- **Bước 3 (Chặng 1 — ~2.0 giờ):**
-  - Nâng cấp `infra/template.yaml` giữ nguyên toàn bộ Logical ID của Tuần 1 + Tuần 2 và không tạo `AWS::IAM::Role` / `AWS::IAM::User`.
-  - Bổ sung `WhisperAsrDashboard` (`AWS::CloudWatch::Dashboard`) gồm 4 widgets: (1) API Gateway `WhisperASRApi` (`Count`, `4XXError`, `5XXError`), (2) 3 hàm Lambda `presign-upload`/`submit-batch`/`get-jobs` (`Invocations`, `Errors`, `Duration`), (3) SQS `asr-jobs-queue` & `asr-jobs-dlq`, và (4) EC2 `t3.large` (`CPUUtilization`, `CPUCreditBalance`, `NetworkIn`, `NetworkOut`).
-  - Bổ sung 2 CloudWatch Alarms với `TreatMissingData: notBreaching` để hiển thị trạng thái `OK` rõ ràng: `DlqNotEmptyAlarm` (`WhisperASR-DLQ-NotEmpty`) và `LambdaErrorsAlarm` (`WhisperASR-Lambda-Errors` dùng Metric Math `m1+m2+m3` gom lỗi 3 hàm Lambda), cùng 3 Outputs (`DashboardName`, `DlqAlarmName`, `LambdaErrorsAlarmName`). *(Chờ xác nhận kết quả chạy `aws cloudformation update-stack` trên CloudShell).*
-- **Phối hợp chặng 2–3.** Theo dõi CloudWatch khi Vinh chạy benchmark, xác nhận hai cảnh báo trở về `OK` và tổng hợp minh chứng.
-- **Link commit/PR:**
-  - `1bf5517` (`tests(w3): add throttling, DynamoDB idempotency and DLQ verification scripts (24110128)`)
-  - [0972a3e](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/0972a3e3e90d0432bcee4a6b66d1367d166f46b0) bổ sung CloudWatch trong mẫu hạ tầng của nhóm.
+| Ngày, giờ | Người làm | Thao tác và kết quả | Commit |
+| --- | --- | --- | --- |
+| 23/12 00:04 | Thành | Viết ba bài thử cho API Gateway, DynamoDB và hàng đợi lỗi SQS. | [1bf5517](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/1bf5517817bdc7966603019cef0c3de2a5744093) |
+| 24/12 02:18 | Thành | Thêm bốn biểu đồ và hai cảnh báo CloudWatch vào mẫu CloudFormation. | [0972a3e](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/0972a3e3e90d0432bcee4a6b66d1367d166f46b0) |
+| 24/12 22:37 | Vinh | Xây dựng giao diện gửi nhiều tệp, xem tiến độ, tìm kiếm và tải TXT/SRT. Viết bài thử trên Chrome. | [73eb0e6](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/73eb0e67c26707e198acf749cb10ce0ce2b6ffcb) |
+| 24/12 22:41 | Vinh | Chia lô cho Tiny và Base, viết mã tính WER/CER, xuất CSV và kiểm thử năm truy vấn SQL. | [6d1a958](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/6d1a958a4826db3e1369611e5b33d680803afef2) |
+| 24/12 22:44 | Vinh | Ghi lại cách chạy web, cách đối chiếu dữ liệu và các bước cần thực hiện khi có Lab. | [913171d](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/913171d0e1773097d20dd0af55ec7f81cfda4aa9) |
+| 25/12 14:04 | Thành | Lưu ảnh kết quả kiểm tra giới hạn tốc độ trên API Gateway. | [7b798d9](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/7b798d9cf77b694d1b69b8dc098486c686a76372) |
+| 25/12 22:20 | Thành | Cập nhật nhật ký khi phiên Lab từ chối thao tác ghi vào DynamoDB. | [62d34a7](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/62d34a7236ba115c63d64d7a26f4e65cd599ac96) |
+| 25/12 22:21 | Thành | Bổ sung ảnh lỗi PutItem trong CloudShell. | [98b33fe](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/98b33fe207f87739699240d4cf331706dc8a82ad) |
+| 25/12 22:23 | Thành | Gộp PR #10 từ nhánh Thanh vào main. | [f3b85d8](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/f3b85d83dfef9e335cedced4744870e5cb10e854) |
+| 25/12 22:26 | Thành | Đồng bộ main vào nhánh feat/w3-ui-athena-24110148 của Vinh. | [8685941](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/8685941356f0a10784e233118f40a62bf72f3408) |
 
-#### **Dương Duy Vinh (24110148):**
-- **Web.** Trên nhánh `feat/w3-ui-athena-24110148`, thư mục [frontend](../../frontend/) có trang chọn nhiều tệp, cấu hình API Gateway và mô hình Tiny hoặc Base. Trình duyệt tải tối đa 4 tệp cùng lúc, dùng đúng Content-Type được ký và gọi GET /jobs mỗi 4 giây khi lô đang xử lý. Có thể tìm trong bản chép lời, tải TXT/SRT và mở lại lô.
-- **Kiểm thử web.** [Bài thử Chrome](../../tests/portal.cjs) dùng hai máy chủ cục bộ khác cổng. Sáu tệp hợp lệ được gửi trong một lô. Kết quả giả lập gồm năm tệp thành công và một tệp lỗi. Đã kiểm tra OPTIONS, thử lại sau HTTP 429 và 503, tự dừng theo dõi, tìm kiếm và so khớp nội dung tải xuống. Nút “Xem kết quả mẫu” dùng ba văn bản trong [kết quả tuần 2](../evidence/week2/ec2/results.jsonl).
-- **Chuẩn bị benchmark.** [Chương trình chạy lô](../../eval/benchmark_aws_batch.py) lập 10 lô vì API nhận một kịch bản cho mỗi lô. Dữ liệu gồm 10 mẫu đọc, 8 mẫu dài, 6 mẫu có nhiễu, 6 mẫu có từ tiếng Anh và 5 mẫu không lời. Tổng thời lượng theo metadata là 623,38 giây cho mỗi mô hình. Kiểm tra được tên và kích thước 35 WAV, chưa kiểm tra được nội dung WAV thật trong phiên này.
-- **Đo lỗi.** [Sáu bài kiểm thử](../../tests/test_week3_benchmark.py) đã đạt. Tính lại WER và CER của 10 kết quả EC2 tuần 2 khớp với bảng đã lưu ở 6 chữ số thập phân. Với 5 tệp không lời, ghi riêng số tệp bị nhận nhầm thành lời, giữ WER và CER ở NULL.
-- **Phân tích.** [Năm câu SQL](../../eval/athena_queries.sql) lọc theo mã lần chạy để không gộp dữ liệu cũ. Đã kiểm tra năm câu SELECT trên SQLite với bộ dữ liệu giả lập và một dòng ngoài phạm vi. Chưa thực hiện DDL hay truy vấn trên Athena.
-- **Còn chờ Lab.** Kiểm tra luồng web thật, chạy 70 lượt trên EC2, đối chiếu S3 và Athena, rồi chụp ảnh 1, 5 và 6. [Hướng dẫn chạy và đối chiếu](../week3-portal.md).
-- **Mã nguồn.** [Web và kiểm thử](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/73eb0e67c26707e198acf749cb10ce0ce2b6ffcb) · [Benchmark và SQL](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/6d1a958a4826db3e1369611e5b33d680803afef2) · [PR #9](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/9)
+## 3. Kết quả kiểm thử
 
----
+| Hạng mục | Môi trường | Kết quả và phạm vi kiểm chứng |
+| --- | --- | --- |
+| API Gateway | AWS Learner Lab | Tại stage dev, 40 luồng gửi 60 yêu cầu GET /jobs. API trả HTTP 200 cho 36 yêu cầu và HTTP 429 cho 24 yêu cầu (40%). Mức cấu hình là 10 yêu cầu/giây, cho phép tối đa 20 yêu cầu trong một đợt tăng đột biến. |
+| Giao diện web | Chrome, API mô phỏng | Lô 6 tệp hiển thị đúng 5 tệp hoàn tất và 1 tệp lỗi theo kịch bản. Web tải tối đa 4 tệp đồng thời, thử lại khi gặp 429/503 và dừng theo dõi khi lô kết thúc. Đã thử tìm kiếm, tải TXT/SRT và mở lại lịch sử. |
+| Tiny và Base | Python trên máy | Cả 6 bài thử đều đạt. Kết quả tính lại tỷ lệ lỗi từ (WER) và ký tự (CER) khớp với 10 kết quả EC2 tuần 2 đến 6 chữ số thập phân. Chưa có số đo EC2 mới cho đủ 35 mẫu. |
+| Truy vấn SQL | SQLite trên máy | Đã thử 5 câu SELECT theo mã lần đo để kiểm tra khối lượng, mô hình, kịch bản, trạng thái và định dạng tệp. Chưa chạy trên Athena với dữ liệu S3. |
+| CloudWatch | Mẫu CloudFormation | Đã khai báo 4 biểu đồ cho API Gateway, Lambda, SQS và EC2, gồm CPUCreditBalance. Chưa xác nhận số liệu thật và trạng thái OK của hai cảnh báo về DLQ và lỗi Lambda. |
 
-## 3. Kết quả và phần còn chờ kiểm chứng
-  - Bổ sung 2 CloudWatch Alarms với `TreatMissingData: notBreaching` để hiển thị trạng thái `OK` rõ ràng: `DlqNotEmptyAlarm` (`WhisperASR-DLQ-NotEmpty`) và `LambdaErrorsAlarm` (`WhisperASR-Lambda-Errors` dùng Metric Math `m1+m2+m3` gom lỗi 3 hàm Lambda), cùng 3 Outputs (`DashboardName`, `DlqAlarmName`, `LambdaErrorsAlarmName`). *(Chờ commit & chạy `aws cloudformation update-stack` trên CloudShell).*
-- **Bước 4–5 (Chặng 2–3):** `[Chưa thực hiện — Athena + Web Batch ASR Portal + tổng hợp minh chứng]`.
-- **Link commit/PR:**
-  - `1bf5517` (`tests(w3): add throttling, DynamoDB idempotency and DLQ verification scripts (24110128)`)
-  - `[Bổ sung link commit Bước 3 và các commit tiếp theo sau khi push]`
+### Bộ mẫu dùng để so sánh Tiny và Base
 
-#### **Dương Duy Vinh (24110148):**
-- `[Vinh cập nhật chi tiết đầu việc chạy benchmark đủ 35 mẫu / 5 kịch bản trên EC2 t3.large và phần phối hợp Chặng 2–3]`
-- **Link commit/PR:** `[Vinh bổ sung]`
+| Kịch bản | Số tệp | Thời lượng (giây) | Lượt mô phỏng |
+| --- | --- | --- | --- |
+| Giọng đọc | 10 | 125,76 | 20 |
+| Đoạn nói dài | 8 | 274,62 | 16 |
+| Có tiếng ồn nền | 6 | 85,26 | 12 |
+| Có từ tiếng Anh | 6 | 112,74 | 12 |
+| Không có lời nói | 5 | 25,00 | 10 |
+| Tổng | 35 | 623,38 | 70 |
 
----
+Mỗi mô hình có 5 lô, mỗi lô tương ứng một kịch bản. Cả 70 lượt đã được mô phỏng trên máy. Với 5 tệp không lời, chương trình để WER và CER ở NULL và đếm riêng số tệp phát sinh lời nhận dạng sai.
 
-## 3. Kết quả đạt được *(Cập nhật tới Bước 3)*
+## 4. Sự cố và cách xử lý
 
-| Hạng mục | Kết quả / Trạng thái | Ghi chú tuân thủ Learner Lab |
-| :--- | :--- | :--- |
-| **API Throttling** | Cấu hình `ThrottlingRateLimit: 10`, `ThrottlingBurstLimit: 20` trên `ApiDevStage` | Áp dụng đúng stage `dev` của `WhisperASRApi` (`us-east-1`) |
-| **Bộ script test W3** | Đã có `tests/test_throttling.py`, `tests/test_idempotency.py`, `tests/test_dlq_corrupt.py` (`1bf5517`) | `[Chờ chạy kiểm thử trực tiếp và chụp minh chứng lưu docs/evidence/week3/]` |
-| **CloudWatch Dashboard** | Đã khai báo `WhisperAsrDashboard` (4 widgets, có `CPUCreditBalance`) trong `infra/template.yaml` | `[Chờ deploy update-stack trên AWS CloudShell & chụp ảnh Console]` |
-| **CloudWatch Alarms** | Đã khai báo `WhisperASR-DLQ-NotEmpty` & `WhisperASR-Lambda-Errors` (`TreatMissingData: notBreaching`) | Không tạo IAM Role/User mới, gắn trên tài nguyên sẵn có trong `WhisperASRStack` |
-| **Amazon Athena** | Có DDL và 5 SELECT. Đã kiểm tra phép tổng hợp cục bộ. | Chưa tạo bảng hay chạy Athena. |
-| **Web Batch ASR Portal** | Kiểm thử Chrome với API và kho lưu trữ mô phỏng đạt. | Cần xác nhận CORS, tải tệp và kết quả trên Lab. |
-| **Benchmark 35 mẫu** | Đã kiểm tra cách chia lô, tính điểm và xuất CSV ngoại tuyến. | Chưa có kết quả tuần 3 trên EC2. |
-| **Bộ script test W3** | Đã chạy `tests/test_throttling.py` PASS (`{200: 36, 429: 24}`); chưa chạy được `test_idempotency.py` và `test_dlq_corrupt.py` | Tài khoản Learner Lab bị `deactivated` (`voc-cancel-cred`) ngay sau bài test Throttling |
-| **CloudWatch Dashboard** | Đã khai báo `WhisperAsrDashboard` (4 widgets, có `CPUCreditBalance`) trong `infra/template.yaml` | `[Chờ deploy update-stack trên AWS CloudShell & chụp ảnh Console]` |
-| **CloudWatch Alarms** | Đã khai báo `WhisperASR-DLQ-NotEmpty` & `WhisperASR-Lambda-Errors` (`TreatMissingData: notBreaching`) | Không tạo IAM Role/User mới, gắn trên tài nguyên sẵn có trong `WhisperASRStack` |
-| **Amazon Athena** | `[Kế hoạch Chặng 2 — chưa triển khai]` | — |
-| **Web Batch ASR Portal** | `[Kế hoạch Chặng 2–3 — chưa triển khai]` | — |
-| **Benchmark 35 mẫu** | `[Kế hoạch Vinh — chưa cập nhật số liệu 35/35]` | — |
+| Hạng mục | Diễn biến và kết quả |
+| --- | --- |
+| AWS Academy Learner Lab | Trong tuần 3, Vinh không đăng nhập được vào AWS Academy Learner Lab nên phần kiểm thử trên AWS bị chậm tiến độ. Vinh tiếp tục kiểm thử trên máy cá nhân và chuyển các việc còn lại sang tuần 4. |
+| Kiểm thử trình duyệt | Khi Playwright chặn yêu cầu mạng, máy chủ thử nghiệm không nhận được OPTIONS. Vinh chuyển sang hai máy chủ cục bộ khác cổng. Chrome đã gửi OPTIONS trước GET, PUT và POST. |
+| DynamoDB | Ngày 25/12, PutItem trên bảng TranscriptionJobs bị từ chối với lỗi AccessDeniedException. CloudShell nêu chính sách voc-cancel-cred. Thành lưu ảnh và báo giảng viên. Bài thử dừng trước khi tạo được dữ liệu để kiểm tra xử lý trùng. |
+| Hàng đợi lỗi SQS | Chưa có minh chứng thông điệp lỗi chuyển sang asr-jobs-dlq sau ba lần nhận. Ảnh lỗi DynamoDB chỉ xác nhận sự cố quyền ghi. |
 
----
+## 5. Kế hoạch tuần 4 (26/12/2026 – 01/01/2027)
 
-## 4. Sự cố gặp phải & Cách khắc phục
+| Phụ trách | Việc cần hoàn thành |
+| --- | --- |
+| Vinh | Khi đăng nhập lại được, Vinh sẽ ưu tiên làm bù phần việc tuần 3 gồm kiểm thử một lô từ web đến AWS, chạy 35 mẫu cho mỗi mô hình trên EC2, đối chiếu CSV với S3 và xuất kết quả 5 truy vấn Athena. |
+| Thành | Kiểm tra quyền ghi khi có phiên Lab hợp lệ, chạy lại bài thử chống trùng và thử tệp lỗi. Ghi nhận số liệu CloudWatch và trạng thái của cả hai cảnh báo. |
+| Cả hai | Đối chiếu số liệu, cập nhật README, tổng hợp chi phí, chuẩn bị video và báo cáo cuối kỳ. Kiểm tra các tài nguyên cần dừng sau khi thử nghiệm. |
 
-| Sự cố thực tế | Nguyên nhân gốc rễ | Cách xử lý đã áp dụng |
-| :--- | :--- | :--- |
-| Máy chủ thử nghiệm không nhận OPTIONS | Việc chặn request qua Playwright làm thay đổi cách trình duyệt xử lý preflight. | Dùng hai máy chủ loopback khác cổng và giới hạn đích kết nối bằng CSP. Chrome đã gửi OPTIONS trước GET, PUT và POST. |
-| Bước test sau `test_throttling.py` (`{200: 36, 429: 24}`) bị lỗi, nên mới chỉ test xong Throttling | Cả 2 tài khoản Learner Lab (`654654266887`, `876281167102`) bị `deactivated` (`policy/voc-cancel-cred`) | Chưa bấm `Reset`; đã gửi email báo GVHD và sẽ chạy bổ sung 2 test còn lại khi có tài khoản Lab hoạt động |
+## 6. Mã nguồn và minh chứng
 
----
+| Nội dung | Tài liệu đối chiếu |
+| --- | --- |
+| Giao diện | [Trang web](../../frontend/index.html) · [Kiểm thử Chrome](../../tests/portal.cjs) · [Hướng dẫn chạy](../week3-portal.md) |
+| Đánh giá | [Danh sách 35 mẫu](../../eval/dataset/metadata.csv) · [Chạy theo lô](../../eval/benchmark_aws_batch.py) · [6 bài thử Python](../../tests/test_week3_benchmark.py) · [SQL](../../eval/athena_queries.sql) |
+| Kiểm thử AWS | [Giới hạn tốc độ](../../tests/test_throttling.py) · [Chống trùng](../../tests/test_idempotency.py) · [Tệp lỗi](../../tests/test_dlq_corrupt.py) · [CloudWatch](../../infra/template.yaml) |
+| Ảnh trên AWS | [Kết quả HTTP 429](../evidence/week3/02_throttling_429.jpg) · [Lỗi quyền ghi DynamoDB](../evidence/week3/03_idempotency_and_dlq_.jpg) |
 
-## 5. Kế hoạch Tuần 4 (26/12/2026 – 01/01/2027)
-- Hoàn thiện kiểm thử tổng thể end-to-end (Web Portal + API Gateway + Lambda + SQS + EC2 `t3.large` + DynamoDB + Athena) trên AWS Academy Learner Lab.
-- Đo đạc và tổng hợp chi phí thực tế trong tháng, dọn dẹp/dừng các tài nguyên phát sinh phí (`EC2`, stack/tài nguyên không cần thiết sau phiên làm việc).
-- Hoàn tất báo cáo cuối đợt, rà soát sơ đồ kiến trúc, câu hỏi vấn đáp và quay video demo (<= 10 phút).
+Gói BC_Tuan3_MinhChung_24110148_24110128.zip gồm báo cáo PDF, ảnh giao diện, ảnh AWS, nhật ký kiểm thử và lịch sử 10 commit.
 
----
+## 7. Khai báo sử dụng AI
 
-## 6. Tài liệu & Minh chứng đính kèm
-- **Repository** [Nhánh Thanh](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/tree/Thanh) · [Nhánh Vinh](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/tree/feat/w3-ui-athena-24110148)
-- **Repository:** https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws *(nhánh làm việc Tuần 3: `Thanh`)*
-- **Worklog Tuần 3:** `docs/worklogs/week3.md`
-- **Thư mục minh chứng Tuần 3:** `docs/evidence/week3/` `[Đang bổ sung ảnh chụp Throttling/Tests, CloudWatch Dashboard & 2 Alarms, Athena, Web Portal và Benchmark 35 mẫu]`
-
----
-
-## 7. Khai báo sử dụng AI (LLM/AI Assistance)
-
-| Sinh viên | Công cụ | Phần AI hỗ trợ | Phần sinh viên thực hiện hoặc kiểm tra |
-| :--- | :--- | :--- | :--- |
-| **Lê Tuấn Thành**<br>(24110128) | Antigravity | **API Throttling & Bộ script kiểm thử W3:** Đề xuất cấu trúc 3 script Python kiểm thử giới hạn tốc độ (`test_throttling.py`), tính idempotency trên DynamoDB (`test_idempotency.py`) và luồng đẩy message lỗi sang DLQ (`test_dlq_corrupt.py`); rà soát thông số `ThrottlingRateLimit: 10` / `Burst: 20`. | Tự kiểm tra mã nguồn, chạy/đối chiếu tham số endpoint & API Key của stack thật, tự commit và push lên nhánh `Thanh` (`1bf5517`) bằng tài khoản GitHub cá nhân. |
-| **Lê Tuấn Thành**<br>(24110128) | Antigravity | **CloudWatch Dashboard & Alarms (Bước 3):** Sinh cấu hình YAML/JSON cho `WhisperAsrDashboard` (4 widgets gồm API Gateway, 3 Lambda, SQS/DLQ, EC2 `t3.large` kèm `CPUCreditBalance`), 2 Alarms (`WhisperASR-DLQ-NotEmpty`, `WhisperASR-Lambda-Errors` dùng Metric Math `m1+m2+m3` và `TreatMissingData: notBreaching`), cùng 3 Outputs trong `infra/template.yaml`; soạn khung worklog Tuần 3 theo chuẩn Tuần 2. | Tự rà soát tính tương thích CloudFormation (giữ nguyên toàn bộ Logical ID của Tuần 1–2, không thêm `AWS::IAM::Role`), kiểm tra tên hàm/tên queue/Region `us-east-1`, tự push code và tự thao tác CloudShell `update-stack` + kiểm tra CloudWatch Console & chụp ảnh minh chứng. |
-| **Dương Duy Vinh**<br>(24110148) | ChatGPT / Codex | Đọc kế hoạch và API, xây dựng giao diện, soạn mã benchmark, SQL, kiểm thử tự động trên máy và bản nháp nhật ký. | Vinh xác định phạm vi làm ngoại tuyến, yêu cầu mở PR nháp. Còn chờ Vinh kiểm tra mã, xác nhận giờ làm, chạy Lab và đối chiếu kết quả thực tế. |
-
-- Chưa ghi nhận số giờ hoặc thao tác AWS thay cho sinh viên. Cần đối chiếu nội dung của cả hai nhánh trước khi nộp.
-| **Dương Duy Vinh**<br>(24110148) | `[Vinh bổ sung]` | `[Vinh bổ sung phần AI hỗ trợ trong Tuần 3]` | `[Vinh bổ sung phần sinh viên tự thực hiện, đo đạc benchmark 35 mẫu và kiểm chứng]` |
-
-- **Phạm vi AI trong tuần & cam kết:** AI chỉ hỗ trợ sinh khung code kiểm thử, cấu hình CloudFormation cho CloudWatch Dashboard/Alarms và tổng hợp tài liệu worklog; toàn bộ thao tác deploy stack, chạy kiểm thử và kiểm tra trạng thái Dashboard/Alarms trên AWS Academy Learner Lab (`us-east-1`) đều do sinh viên trực tiếp thực hiện và chụp minh chứng.
+| Thành viên | Công cụ và phần hỗ trợ | Phần sinh viên thực hiện |
+| --- | --- | --- |
+| Dương Duy Vinh | ChatGPT/Codex hỗ trợ viết giao diện, mã đánh giá, SQL, kiểm thử cục bộ và tổng hợp worklog. | Xác định phạm vi khi chưa có Lab, xem giao diện, cung cấp tình trạng phiên Lab và xác nhận giờ công. |
+| Lê Tuấn Thành | Antigravity hỗ trợ soạn ba bài thử AWS, cấu hình CloudWatch và nhật ký. | Rà soát cấu hình, tổng hợp ảnh CloudShell và API Gateway, ghi nhận sự cố và cập nhật mã trên GitHub. |
