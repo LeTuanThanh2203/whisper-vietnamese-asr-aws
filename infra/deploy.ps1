@@ -9,18 +9,12 @@ $StackName = "WhisperASRStack"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $TemplatePath = Join-Path $RepoRoot "infra\template.yaml"
 
-$AccountId = aws sts get-caller-identity --query "Account" --output text
-if (-not $AccountId) { throw "Failed to retrieve AWS Account ID. Check AWS credentials." }
+$AccountId = aws sts get-caller-identity --region $Region --query "Account" --output text
+if ($LASTEXITCODE -ne 0 -or -not $AccountId) { throw "Failed to retrieve AWS Account ID. Check AWS credentials." }
 
 $BucketName = "whisper-asr-$AccountId-$Region"
-$VpcId = aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query "Vpcs[0].VpcId" --output text
-if (-not $VpcId -or $VpcId -eq "None") { throw "Default VPC not found in $Region." }
-
-try {
-    $MyIp = (Invoke-RestMethod -Uri "https://api.ipify.org" -TimeoutSec 5).Trim() + "/32"
-} catch {
-    $MyIp = "0.0.0.0/0"
-}
+$VpcId = aws ec2 describe-vpcs --region $Region --filters Name=isDefault,Values=true --query "Vpcs[0].VpcId" --output text
+if ($LASTEXITCODE -ne 0 -or -not $VpcId -or $VpcId -eq "None") { throw "Default VPC not found in $Region." }
 
 Write-Host "[1/4] Packaging Lambda functions (tag=$VersionTag)..."
 $TempZipDir = Join-Path $env:TEMP "whisper_lambda_zips"
@@ -34,6 +28,7 @@ foreach ($fn in @("presign_upload", "submit_batch", "get_jobs")) {
     Compress-Archive -Path $SrcFile -DestinationPath $ZipPath -Force
     Write-Host "[2/4] Uploading ${fn}_${VersionTag}.zip -> s3://$BucketName/deploy-artifacts/"
     aws s3 cp $ZipPath "s3://$BucketName/deploy-artifacts/${fn}_${VersionTag}.zip" --region $Region | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Failed to upload ${fn}_${VersionTag}.zip to S3." }
 }
 
 Write-Host "[3/4] Updating CloudFormation stack $StackName ..."
@@ -44,17 +39,18 @@ aws cloudformation deploy `
     --parameter-overrides `
         LabRoleArn="arn:aws:iam::${AccountId}:role/LabRole" `
         VpcId="$VpcId" `
-        AllowedSshCidr="$MyIp" `
         KeyPairName="$KeyPairName" `
         DeployVersionTag="$VersionTag" `
     --tags `
         Project=WhisperVietnameseASR `
         Owner=24110148_24110128 `
         Environment=Development
+if ($LASTEXITCODE -ne 0) { throw "CloudFormation deploy failed for $StackName." }
 
 Write-Host "[4/4] Stack Outputs:"
 aws cloudformation describe-stacks --stack-name $StackName --region $Region --query "Stacks[0].Outputs" --output table
+if ($LASTEXITCODE -ne 0) { throw "Failed to read stack outputs." }
 
 $ApiKeyId = aws cloudformation describe-stacks --stack-name $StackName --region $Region --query "Stacks[0].Outputs[?OutputKey=='ApiKeyId'].OutputValue" --output text
-Write-Host "API Key Value (DO NOT commit to Git):"
-aws apigateway get-api-key --api-key $ApiKeyId --include-value --region $Region --query "value" --output text
+if ($LASTEXITCODE -ne 0) { throw "Failed to read ApiKeyId output." }
+Write-Host "ApiKeyId: $ApiKeyId (retrieve key value securely in API Gateway Console -> API keys; DO NOT print or commit it)."

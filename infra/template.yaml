@@ -14,10 +14,6 @@ Parameters:
   VpcId:
     Type: AWS::EC2::VPC::Id
     Description: Default VPC ID in us-east-1
-  AllowedSshCidr:
-    Type: String
-    Default: 0.0.0.0/0
-    Description: Recommended public IP CIDR (<your-ip>/32) for SSH access
   Ec2AmiId:
     Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
     Default: /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id
@@ -114,13 +110,8 @@ Resources:
     Type: AWS::EC2::SecurityGroup
     Properties:
       GroupName: whisper-ec2-sg
-      GroupDescription: Security group for Whisper t3.large CPU worker
+      GroupDescription: Security group for Whisper t3.large CPU worker (managed via SSM Session Manager)
       VpcId: !Ref VpcId
-      SecurityGroupIngress:
-        - IpProtocol: tcp
-          FromPort: 22
-          ToPort: 22
-          CidrIp: !Ref AllowedSshCidr
       SecurityGroupEgress:
         - IpProtocol: -1
           CidrIp: 0.0.0.0/0
