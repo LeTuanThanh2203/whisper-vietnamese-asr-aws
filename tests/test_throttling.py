@@ -40,10 +40,14 @@ def main():
 
     counts = Counter(codes)
     print("Response HTTP status summary:", dict(counts))
-    if counts.get(429, 0) == 0:
-        print("NOTE: No 429 seen in single wave; try THROTTLE_TOTAL=80 THROTTLE_WORKERS=50.")
+    unexpected = {k: v for k, v in counts.items() if k not in (200, 429)}
+    if total_requests <= 0 or sum(counts.values()) != total_requests or unexpected:
+        print("ERROR: incomplete or unexpected responses", unexpected)
         sys.exit(1)
-    print(f"PASS: Observed {counts[429]} throttled responses (HTTP 429 Too Many Requests).")
+    if counts.get(200, 0) == 0 or counts.get(429, 0) == 0:
+        print("INCONCLUSIVE: expected both successful (200) and throttled (429) responses.")
+        sys.exit(2)
+    print(f"PASS: observed both HTTP 200 ({counts[200]}) and HTTP 429 ({counts[429]}).")
 
 
 if __name__ == "__main__":
