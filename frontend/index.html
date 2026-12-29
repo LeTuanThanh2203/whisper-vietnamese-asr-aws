@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Whisper · Phiên âm tiếng Việt</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%235543dc'/%3E%3Cpath d='M8 16v4m5-9v14m5-19v24m5-18v12m5-8v4' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="./" aria-label="Whisper, trang chủ">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="currentColor"/><path d="M7 16v4m5.5-9v14M18 6v24m5.5-18v12m5.5-8v4" stroke="white" stroke-width="3.1" stroke-linecap="round"/></svg>Whisper
+    </a>
+    <nav aria-label="Không gian làm việc">
+      <button type="button" id="homeTab" aria-current="page"><i data-icon="wave"></i>Phiên âm</button>
+      <button type="button" id="historyTab"><i data-icon="history"></i>Lịch sử</button>
+    </nav>
+    <button class="outline" id="configBtn"><span id="indicator"></span><span id="configText">Cấu hình API</span><i data-icon="settings"></i></button>
+  </div>
+</header>
+<main class="wrap">
+  <section id="home">
+    <div class="intro">
+      <div><h1>Phiên âm tiếng Việt</h1><p>Chuyển tệp âm thanh thành văn bản và phụ đề với Whisper.</p></div>
+      <button class="link" id="sample"><i data-icon="play"></i>Xem kết quả mẫu</button>
+    </div>
+    <div class="setup">
+      <section id="drop" aria-labelledby="dropTitle">
+        <svg id="art" aria-hidden="true" viewBox="0 0 700 300" preserveAspectRatio="none"></svg>
+        <div class="dropcontent">
+          <div class="cloud"><i data-icon="upload"></i></div>
+          <h2 id="dropTitle">Kéo thả tệp âm thanh vào đây</h2>
+          <p>WAV, MP3, M4A, OGG, FLAC <b>·</b> Tối đa 50 MB/tệp</p>
+          <button id="pick"><i data-icon="plus"></i>Chọn tệp</button>
+          <input type="file" id="files" accept=".wav,.mp3,.m4a,.ogg,.flac" multiple hidden>
+        </div>
+      </section>
+      <section class="panel models" aria-labelledby="chooseTitle">
+        <h2 id="chooseTitle">Chọn mô hình</h2>
+        <label class="option"><input type="radio" name="model" value="tiny">
+          <i data-icon="bolt"></i><span><strong>Whisper Tiny</strong><small>Ưu tiên tốc độ</small></span>
+        </label>
+        <label class="option"><input type="radio" name="model" value="base" checked>
+          <i data-icon="layers"></i><span><strong>Whisper Base</strong><small>Ưu tiên độ chính xác</small></span>
+        </label>
+        <button id="start" class="primary" disabled><i data-icon="wave"></i><span>Bắt đầu phiên âm</span></button>
+      </section>
+    </div>
+    <div id="message" role="status" hidden></div>
+    <section class="panel queue" aria-labelledby="listTitle">
+      <div class="toolbar">
+        <h2 id="listTitle">Danh sách tệp</h2><span id="count">0</span>
+        <div class="actions">
+          <button class="link" id="refresh" hidden><i data-icon="refresh"></i>Cập nhật</button>
+          <button class="quiet" id="clear" hidden>Xóa tất cả</button>
+          <button class="outline" id="reset" hidden><i data-icon="plus"></i>Lô mới</button>
+        </div>
+      </div>
+      <div id="progressBox" hidden><div id="progressText" aria-live="polite"></div><progress id="progress" value="0" max="1"></progress></div>
+      <div id="empty">
+        <svg width="126" height="64" viewBox="0 0 126 64" fill="none" aria-hidden="true">
+          <path d="M5 31v3m6-8v13m6-20v27m6-19v11m6-17v23m6-15v7m56-8v9m6-15v21m6-16v11m6-20v29m6-21v13m6-8v3" stroke="#cbc7ff" stroke-linecap="round" stroke-width="3"/>
+          <g transform="rotate(-12 60 32)"><rect x="43" y="9" width="38" height="47" rx="7" fill="#e9e6ff" stroke="#cdc7ff" stroke-width="1.5"/></g>
+          <path d="M54 8h16l13 13v28q0 6-6 6H54q-6 0-6-6V14q0-6 6-6Z" stroke="#9486f6" stroke-width="1.8" fill="#faf9ff"/>
+          <path d="M70 8v8q0 5 5 5h8" fill="#e0ddff" stroke="#9486f6" stroke-width="1.8"/>
+          <path d="M56 35v2m5-7v12m5-16v20m5-16v12m5-7v2" stroke="#7264e4" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <h3>Chưa có tệp nào</h3><p>Chọn hoặc kéo thả tệp để bắt đầu phiên âm.</p>
+      </div>
+      <div id="tableBox" hidden>
+        <table>
+          <thead><tr><th>Tên tệp</th><th>Mô hình</th><th>Trạng thái</th><th>Thời lượng</th><th>Xử lý</th><th title="Thời gian xử lý chia cho thời lượng âm thanh">RTF</th><th>Thao tác</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+  <section id="history" hidden>
+    <div class="intro"><div><h1>Lịch sử phiên âm</h1><p>Các lô đã gửi từ trình duyệt này, theo từng địa chỉ API.</p></div>
+      <button class="outline" id="back"><i data-icon="arrow"></i>Về phiên âm</button>
+    </div>
+    <section class="panel past">
+      <form id="lookup"><input aria-label="Mã lô" placeholder="Nhập mã lô (batchId)" id="batchId" maxlength="160" required><button class="primary">Tra cứu</button></form>
+      <div id="historyList"></div>
+    </section>
+  </section>
+</main>
+<dialog id="config" aria-labelledby="configTitle">
+  <form id="configForm">
+    <div class="dialogTop"><h2 id="configTitle">Kết nối API</h2><button type="button" class="icon" aria-label="Đóng" data-close><i data-icon="x"></i></button></div>
+    <p>Nhập thông tin API Gateway của nhóm để gửi và tra cứu lô.</p>
+    <label>API Endpoint<input id="endpoint" type="url" placeholder="https://…execute-api.us-east-1.amazonaws.com/dev" required spellcheck="false" autocomplete="off"></label>
+    <label>API Key<input id="apiKey" type="password" placeholder="Nhập giá trị x-api-key" autocomplete="off" required></label>
+    <label class="remember"><input type="checkbox" id="remember">Ghi nhớ khóa trên máy này</label>
+    <small>Chỉ chọn trên máy cá nhân. Nếu bỏ chọn, khóa chỉ được giữ trong tab hiện tại.</small>
+    <p class="error" id="configError" role="alert"></p>
+    <div class="dialogEnd"><button type="button" class="quiet" id="forget">Xóa cấu hình</button><button class="primary">Lưu cấu hình</button></div>
+  </form>
+</dialog>
+<dialog id="reader" aria-labelledby="readTitle">
+  <div class="dialogTop"><h2 id="readTitle">Kết quả</h2><button class="icon" aria-label="Đóng" data-close><i data-icon="x"></i></button></div>
+  <p id="readInfo"></p>
+  <div class="formats"><button id="txtTab">Văn bản</button><button id="srtTab">Phụ đề</button></div>
+  <label class="search"><i data-icon="search"></i><input type="search" id="find" aria-label="Tìm trong kết quả" placeholder="Tìm trong nội dung"><span id="hits"></span></label>
+  <div id="transcript" tabindex="0"></div>
+  <div class="dialogEnd"><button class="quiet" id="copy"><i data-icon="copy"></i>Sao chép</button><button class="primary" id="download"><i data-icon="download"></i>Tải TXT</button></div>
+</dialog>
+</body>
+</html>

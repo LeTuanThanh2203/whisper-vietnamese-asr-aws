@@ -36,3 +36,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Private per-run benchmark exports and account-specific SQL
+/eval/runs/
