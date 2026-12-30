@@ -1,0 +1,24 @@
+OFFLINE / LOCAL SIMULATION (NOT LIVE AWS)
+UTC: 2026-12-29T17:15:20+00:00 | Moto: 5.2.7 | boto3: 1.45.9
+Production worker SHA-256: c3e2eea80cc215905da572c40d3f9d2aa597693f395e445908b5c3b5406c4b4a
+AWS credentials: dummy only; outbound AWS transport blocked.
+
+[TEST 1] DynamoDB idempotency and 240-second lease
+Two concurrent claim attempts: ['CLAIMED', 'ConditionalCheckFailedException']
+PASS: exactly one claimant; other claim blocked; lease = 240s
+Active lease: ConditionalCheckFailedException
+PASS: expired lease reclaimed; newly granted lease = 240s
+PASS: mismatched batch blocked
+PASS: synthetic mock records cleaned up
+
+[TEST 2] SQS redrive policy; maxReceiveCount=3
+Initial mock queue and DLQ counts: 0 / 0
+Attempt 1: JSON parsing failed; leave message undelivered
+Attempt 2: JSON parsing failed; leave message undelivered
+Attempt 3: JSON parsing failed; leave message undelivered
+After redrive, main queue: {'ApproximateNumberOfMessages': '0', 'ApproximateNumberOfMessagesNotVisible': '0'}
+After redrive, DLQ: {'ApproximateNumberOfMessages': '1', 'ApproximateNumberOfMessagesNotVisible': '0'}
+PASS: exact malformed message redriven to DLQ after three failed receives
+PASS: synthetic mock message cleaned up
+
+ALL LOCAL TESTS PASSED. No real AWS API calls.

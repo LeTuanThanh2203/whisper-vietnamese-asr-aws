@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whisper tiếng Việt · Kết quả AWS ngày 30/12/2026</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:#122941;font:17px/1.45 "Segoe UI",Arial,sans-serif}main{max-width:1200px;margin:auto;padding:3vw}h1{font-size:clamp(30px,4vw,52px);line-height:1.1;margin:.3em 0}header{font-weight:700;color:#255b79;letter-spacing:.08em}p{margin:10px 0 24px}section{background:white;border:1px solid #d7e3ea;border-radius:16px;padding:24px;margin-bottom:20px;overflow:auto}h2{font-size:21px;margin:0 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:9px 12px;text-align:right;border-bottom:1px solid #e2e9ee}td:first-child,th:first-child{text-align:left}th{font-size:15px;color:#475d72;background:#f3f7f9}tr:last-child td{border:0}.best,b{color:#006860;font-weight:700}.tiny{color:#5042af}i{display:inline-block;height:12px;background:#695aca;margin-right:7px;border-radius:3px}.pair div:last-child i{background:#007f75}.pair{margin-top:16px}.pair div{font-size:14px;white-space:nowrap;font-weight:600}details{margin-top:1em}summary{font-weight:700;cursor:pointer;margin-bottom:1em}small{color:#476074}a{color:#21587c}footer{font-size:14px;color:#415870}@media(max-width:850px){.grid{display:block}section{padding:14px}}@media print{body{background:white}section{break-inside:avoid}details{break-before:page}*{print-color-adjust:exact}}
+</style>
+<main>
+<header>WHISPER TIẾNG VIỆT &nbsp; / &nbsp; AWS LEARNER LAB &nbsp; / &nbsp; 30.12.2026</header>
+<h1>Base giảm 303 lỗi, cần thêm 82 giây</h1>
+<p>Hai lô Portal đã hoàn tất · 35 tệp WAV mỗi mô hình · 623,38 giây âm thanh mỗi lô</p>
+<section><table>
+<thead><tr><th>Mô hình</th><th>Hoàn tất</th><th>WER</th><th>CER</th><th>Xử lý</th><th>RTF toàn tập</th><th>RAM đỉnh</th></tr></thead>
+<tbody><tr><td><b class="tiny">Tiny</b></td><td>35/35</td><td>69,79%</td><td>42,83%</td><td>117,360 s</td><td>0,1883</td><td>383,59 MiB</td></tr>
+<tr><td><b>Base</b></td><td>35/35</td><td>48,14%</td><td>26,00%</td><td>199,286 s</td><td>0,3197</td><td>437,24 MiB</td></tr></tbody></table></section>
+<div class="grid"><section><h2>Tỷ lệ lỗi từ (WER) theo nhóm</h2><b class="tiny">■ Tiny</b> &nbsp; <b>■ Base</b> &nbsp; <small>Thấp hơn là tốt hơn</small>
+<div class="pair"><strong>Đọc thành tiếng · 10 tệp</strong><div><i style="width:66.55%"></i>66,55%</div><div><i style="width:39.19%"></i>39,19%</div></div>
+<div class="pair"><strong>Đoạn dài · 8 tệp</strong><div><i style="width:69.87%"></i>69,87%</div><div><i style="width:46.47%"></i>46,47%</div></div>
+<div class="pair"><strong>Nhiễu nền · 6 tệp</strong><div><i style="width:80.29%"></i>80,29%</div><div><i style="width:59.13%"></i>59,13%</div></div>
+<div class="pair"><strong>Có từ tiếng Anh · 6 tệp</strong><div><i style="width:65.07%"></i>65,07%</div><div><i style="width:53.31%"></i>53,31%</div></div>
+</section><section><h2>Chọn mô hình theo nhu cầu</h2>
+<p><b>Base có ít lỗi hơn ở 27/30 tệp có lời.</b> Trong 1.400 đơn vị tham chiếu, Tiny mắc 977 lỗi và Base mắc 674 lỗi. WER giảm 21,64 điểm phần trăm, tính trước khi làm tròn.</p>
+<p><b class="tiny">Tiny xử lý nhanh hơn trên toàn bộ lô.</b> Base cần thêm 69,81% thời gian xử lý. RTF bằng tổng thời gian worker xử lý chia tổng thời lượng WAV.</p>
+<p>Cả hai đều không sinh văn bản trên 5 tệp không lời. Nhóm này được loại khỏi WER và CER.</p>
+<small>Đã loại một lô riêng chỉ có Tiny 01.wav. Thời gian xử lý không tính lúc đợi trong hàng đợi hoặc chờ khởi động EC2.</small></section></div>
+<section><details><summary>Đối chiếu từng tệp · 35 cặp</summary>
+<table><thead><tr><th>Tệp</th><th>Nhóm</th><th>WAV (s)</th><th>Tiny (s)</th><th>Base (s)</th><th>WER Tiny</th><th>WER Base</th></tr></thead><tbody>
+<tr><td>01.wav</td><td>Đọc thành tiếng</td><td>11,34</td><td>1,542</td><td>3,863</td><td>43,48%</td><td class="best">21,74%</td></tr>
+<tr><td>02.wav</td><td>Đọc thành tiếng</td><td>7,26</td><td>7,964</td><td>3,749</td><td>75,00%</td><td class="best">68,75%</td></tr>
+<tr><td>03.wav</td><td>Đọc thành tiếng</td><td>10,02</td><td>1,410</td><td>3,876</td><td>44,00%</td><td class="best">16,00%</td></tr>
+<tr><td>04.wav</td><td>Đọc thành tiếng</td><td>11,16</td><td>1,473</td><td>3,680</td><td>24,00%</td><td class="best">12,00%</td></tr>
+<tr><td>05.wav</td><td>Đọc thành tiếng</td><td>14,88</td><td>1,760</td><td>9,804</td><td>32,43%</td><td class="best">18,92%</td></tr>
+<tr><td>06.wav</td><td>Đọc thành tiếng</td><td>10,02</td><td>3,500</td><td>4,168</td><td>75,00%</td><td class="best">58,33%</td></tr>
+<tr><td>07.wav</td><td>Đọc thành tiếng</td><td>22,56</td><td>16,499</td><td>6,174</td><td>90,38%</td><td class="best">28,85%</td></tr>
+<tr><td>08.wav</td><td>Đọc thành tiếng</td><td>8,40</td><td>1,482</td><td>4,203</td><td>78,26%</td><td class="best">39,13%</td></tr>
+<tr><td>09.wav</td><td>Đọc thành tiếng</td><td>13,74</td><td>1,755</td><td>4,782</td><td>110,71%</td><td class="best">89,29%</td></tr>
+<tr><td>10.wav</td><td>Đọc thành tiếng</td><td>16,38</td><td>2,270</td><td>5,398</td><td>74,42%</td><td class="best">53,49%</td></tr>
+<tr><td>11.wav</td><td>Đoạn dài</td><td>31,38</td><td>1,955</td><td>8,908</td><td>67,07%</td><td class="best">35,37%</td></tr>
+<tr><td>12.wav</td><td>Đoạn dài</td><td>34,26</td><td>4,029</td><td>9,577</td><td>72,50%</td><td class="best">46,25%</td></tr>
+<tr><td>13.wav</td><td>Đoạn dài</td><td>31,68</td><td>2,044</td><td>7,606</td><td class="best">77,97%</td><td>81,36%</td></tr>
+<tr><td>14.wav</td><td>Đoạn dài</td><td>32,04</td><td>3,022</td><td>8,272</td><td>56,16%</td><td class="best">45,21%</td></tr>
+<tr><td>15.wav</td><td>Đoạn dài</td><td>41,28</td><td>12,349</td><td>11,716</td><td>87,13%</td><td class="best">67,33%</td></tr>
+<tr><td>16.wav</td><td>Đoạn dài</td><td>31,38</td><td>1,809</td><td>6,658</td><td>67,21%</td><td class="best">21,31%</td></tr>
+<tr><td>17.wav</td><td>Đoạn dài</td><td>31,14</td><td>2,966</td><td>7,183</td><td>42,50%</td><td class="best">23,75%</td></tr>
+<tr><td>18.wav</td><td>Đoạn dài</td><td>41,46</td><td>2,615</td><td>10,852</td><td>82,95%</td><td class="best">48,86%</td></tr>
+<tr><td>19.wav</td><td>Nhiễu nền</td><td>10,56</td><td>1,736</td><td>4,614</td><td>60,00%</td><td class="best">40,00%</td></tr>
+<tr><td>20.wav</td><td>Nhiễu nền</td><td>13,02</td><td>1,736</td><td>4,938</td><td>68,75%</td><td class="best">37,50%</td></tr>
+<tr><td>21.wav</td><td>Nhiễu nền</td><td>15,54</td><td>1,795</td><td>4,390</td><td>50,00%</td><td class="best">46,88%</td></tr>
+<tr><td>22.wav</td><td>Nhiễu nền</td><td>18,18</td><td>2,130</td><td>15,594</td><td>92,00%</td><td class="best">60,00%</td></tr>
+<tr><td>23.wav</td><td>Nhiễu nền</td><td>15,12</td><td>14,731</td><td>5,259</td><td class="best">96,67%</td><td>100,00%</td></tr>
+<tr><td>24.wav</td><td>Nhiễu nền</td><td>12,84</td><td>10,124</td><td>4,799</td><td>105,88%</td><td class="best">70,59%</td></tr>
+<tr><td>25.wav</td><td>Có từ tiếng Anh</td><td>10,74</td><td>1,631</td><td>3,795</td><td>73,08%</td><td class="best">23,08%</td></tr>
+<tr><td>26.wav</td><td>Có từ tiếng Anh</td><td>15,72</td><td>1,667</td><td>4,571</td><td>65,63%</td><td class="best">46,88%</td></tr>
+<tr><td>27.wav</td><td>Có từ tiếng Anh</td><td>8,22</td><td>1,332</td><td>3,545</td><td>77,78%</td><td class="best">61,11%</td></tr>
+<tr><td>28.wav</td><td>Có từ tiếng Anh</td><td>24,60</td><td>2,574</td><td>6,598</td><td>54,93%</td><td class="best">30,99%</td></tr>
+<tr><td>29.wav</td><td>Có từ tiếng Anh</td><td>32,22</td><td>3,816</td><td>12,663</td><td class="best">81,43%</td><td>101,43%</td></tr>
+<tr><td>30.wav</td><td>Có từ tiếng Anh</td><td>21,24</td><td>2,401</td><td>6,103</td><td>49,09%</td><td class="best">36,36%</td></tr>
+<tr><td>31.wav</td><td>Không lời</td><td>5,00</td><td>0,254</td><td>0,402</td><td>—</td><td>—</td></tr>
+<tr><td>32.wav</td><td>Không lời</td><td>5,00</td><td>0,257</td><td>0,378</td><td>—</td><td>—</td></tr>
+<tr><td>33.wav</td><td>Không lời</td><td>5,00</td><td>0,230</td><td>0,366</td><td>—</td><td>—</td></tr>
+<tr><td>34.wav</td><td>Không lời</td><td>5,00</td><td>0,249</td><td>0,391</td><td>—</td><td>—</td></tr>
+<tr><td>35.wav</td><td>Không lời</td><td>5,00</td><td>0,253</td><td>0,411</td><td>—</td><td>—</td></tr>
+</tbody></table></details></section>
+<footer>Nguồn &nbsp;·&nbsp; DynamoDB TranscriptionJobs và TXT từ S3. Chấm điểm ngoại tuyến bằng JiWER trên văn bản chuẩn FLEURS tiếng Việt. Bảng lưu trên máy, không kết nối AWS. &nbsp; <a href="metrics.csv">CSV chi tiết</a> · <a href="scenarios.csv">CSV theo nhóm</a></footer></main></html>
