@@ -17,7 +17,7 @@ credentials
 aws_credentials*
 
 # Heavy Audio Files & Pre-baked Model Weights (Lưu ngoài Git / trên S3)
-*.wav
+
 *.mp3
 *.m4a
 *.ogg
