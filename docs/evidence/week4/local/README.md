@@ -1,6 +1,6 @@
 # Đo Tiny và Base trên Windows ngày 29/12/2026
 
-Bộ minh chứng này ghi nhận **70 lượt phiên âm thật trên CPU cá nhân**. Không gọi API Gateway, S3, EC2 hoặc Athena. [Bản thảo báo cáo](../../../week4-report-vinh.md) giải thích cách đọc số liệu. [Kịch bản demo](../../../week4-demo.md) nêu cách phân biệt minh chứng.
+Bộ minh chứng này ghi nhận **70 lượt phiên âm trên CPU cá nhân**, không gọi API Gateway, S3, EC2 hoặc Athena. Xem [bảng tổng hợp trên Windows](summary.csv) và phần hướng dẫn đọc CSV bên dưới. Khi trình bày theo [kịch bản demo](../../../week4-demo.md), dùng [kết quả hai lô Portal](../aws-portal/README.md) cho phần thực nghiệm trên AWS.
 
 ![So sánh hai mô hình](comparison.png)
 
