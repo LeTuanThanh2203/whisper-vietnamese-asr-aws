@@ -4,7 +4,7 @@
 
 ## Chuẩn bị trước khi quay
 
-- Mở [sơ đồ](architecture/), [ảnh Portal của Thành](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/blob/3a5c2d1b06b76d2fdc1a71b1834c7335bbb55017/docs/evidence/week4/01_web_batch_portal.jpg), [bảng trên máy](evidence/week4/aws-portal/ket-qua.html), [báo cáo mục 5.1](week4-report-vinh.md) và [kết quả Athena](evidence/week4/athena/README.md). Trên máy của Vinh có thêm ảnh `02_models.jpg` và `03_scenarios.jpg` trong thư mục `Minh_chung_Athena_20261230` ngoài Git.
+- Mở [sơ đồ](architecture/), [ảnh Portal của Thành](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/blob/3a5c2d1b06b76d2fdc1a71b1834c7335bbb55017/docs/evidence/week4/01_web_batch_portal.jpg), [bảng trên máy](evidence/week4/aws-portal/ket-qua.html), [báo cáo mục 5.1](week4-report-vinh.md) và [kết quả Athena](evidence/week4/athena/README.md). Mở sẵn [ảnh so sánh hai mô hình](evidence/week4/athena/02_models.png) và [ảnh năm kịch bản](evidence/week4/athena/03_scenarios.png).
 - Dùng ảnh và bảng đã lưu. Ghi chú trên màn hình “AWS · kết quả lưu ngày 30/12/2026”. Phóng to vùng dữ liệu, che mã tài khoản, email, khóa, thanh địa chỉ và các tab cá nhân.
 - Giữ riêng [số đo Windows](evidence/week4/local/summary.csv) và [mô phỏng Moto](evidence/week4/offline/moto-results.txt). Không cần mở Lab, gửi tệp, gọi API hoặc chạy truy vấn trong lúc quay.
 

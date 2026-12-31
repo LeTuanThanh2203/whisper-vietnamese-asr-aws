@@ -1,0 +1,5 @@
+# Original screenshots contain the Lab identity. Use the copies in cloudwatch/ for Git.
+/01c_cloudwatch_alarms.png
+/01c_cloudwatch_dashboard.png
+/01c_cloudwatch_dlq_alarm_history.png
+/01c_cloudwatch_lambda_alarm_history.png

@@ -164,7 +164,7 @@ Athena tính lại WER và CER từ số lỗi và độ dài tham chiếu đã 
 | Dương Duy Vinh, 24110148 | Worker, dữ liệu, giao diện, đánh giá, SQL và kịch bản demo | 6 + 13 + 9 = 28 |
 | Lê Tuấn Thành, 24110128 | Hạ tầng, API, bảo mật, kiểm thử, giám sát và chi phí | 8 + 8 + 9 = 25 |
 
-Giờ tuần 4 chờ hai người xác nhận theo [nhật ký nhóm](worklogs/week4.md). Không suy ra giờ làm từ số commit hoặc thời gian chạy chương trình.
+Theo [nhật ký nhóm](worklogs/week4.md), Vinh xác nhận 9 giờ trong tuần 4, nâng tổng thời gian lên 37 giờ. Thành sẽ chốt giờ tuần 4 khi hoàn tất phần việc của mình.
 
 ### 8.2. Hỗ trợ của công cụ AI
 

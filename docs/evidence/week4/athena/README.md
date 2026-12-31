@@ -26,6 +26,16 @@ Nguồn đối chiếu là [bảng tổng hợp từ bản chép lời](../../..
 - Truy vấn 2 và 3 ghép theo mã job, mã lô, tên WAV và mô hình. Với mỗi mô hình, `jobs = files = matched = 35`. WER và CER dùng tổng số lỗi chia tổng số đơn vị tham chiếu. Nhóm không lời có mẫu số bằng 0 nên hai tỷ lệ để trống. Cột `false_positives` chỉ có nghĩa với tệp không lời.
 - RTF toàn tập là tổng thời gian xử lý chia tổng thời lượng. Truy vấn 5 lấy trung bình RTF từng lượt. JSON được tạo khi có đầu ra, vì vậy cần kết hợp với bản ghi DynamoDB đã lưu để xác định trạng thái của hai lô. Kết quả không đại diện cho tỷ lệ thành công của mọi yêu cầu gửi tới hệ thống.
 
+## Minh chứng trên AWS Console
+
+| Ảnh chụp | Nội dung đối chiếu |
+|---|---|
+| [Lịch sử Athena](00_history.png) | 8 lần thực thi đã hoàn tất, gồm 3 lệnh tạo cơ sở dữ liệu và bảng cùng 5 truy vấn báo cáo. [CSV lịch sử](00_history.csv) chứa thời điểm, mã thực thi và câu SQL. |
+| [So sánh Tiny và Base](02_models.png) | Hai dòng kết quả đều có 35 tệp ghép được và 30 tệp có lời. Xem [CSV mô hình](02_models.csv). |
+| [Năm kịch bản](03_scenarios.png) | 10 dòng cho 5 kịch bản và 2 mô hình. Hai dòng không lời có WER và CER để trống. Xem [CSV kịch bản](03_scenarios.csv). |
+
+Các bản sao trên Git đã bỏ thanh trình duyệt và che vùng tài khoản. Nhóm giữ ảnh gốc để đối chiếu khi nộp bài. Trong CSV lịch sử, tên bucket được thay bằng `<bucket>`.
+
 ## Tra cứu
 
 [Khai báo database và hai bảng](../../../../eval/athena_portal_setup.sql) đã thay tên bucket bằng `<bucket>`. Đầu ra được lưu riêng tại `athena-results/portal-20261230/Unsaved/2026/12/30/` với tên `<execution_id>.csv`. Có thể đối chiếu các bản lưu trên máy khi Lab đã đóng. Ảnh gốc có thông tin tài khoản được lưu riêng ngoài Git.
