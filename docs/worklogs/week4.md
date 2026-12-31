@@ -23,7 +23,7 @@
 
 | Sinh viên | MSSV | Vai trò chính | Giờ thực tế | Commit / PR |
 | :--- | :---: | :--- | :---: | :--- |
-| **Dương Duy Vinh** *(Trưởng nhóm)* | `24110148` | Web Portal, benchmark 35 mẫu / 5 kịch bản, Athena SQL, phối hợp Video Demo & báo cáo | `9 giờ` | `1a88a47` (`PR #9`), `0e7283f`, `401c7a5`, `1e1a550`, `d0f535f`, `214c9c6`, `f413264`, [PR #13](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/13) |
+| **Dương Duy Vinh** *(Trưởng nhóm)* | `24110148` | Đo Tiny và Base trên CPU, đối chiếu kết quả Portal trên AWS, chấm WER/CER, phân tích bằng Athena, viết báo cáo và chuẩn bị demo | `9 giờ` | [PR #9](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/9), `0e7283f`, `1e1a550`, `f413264`, `b0907fc`, [PR #13](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/13) |
 | **Lê Tuấn Thành** | `24110128` | Vá bảo mật IaC/script, tạo `infra/cleanup.sh`, test Web Portal, chụp CloudWatch & Billing, hoàn thiện báo cáo & kịch bản Demo | `[Chốt tổng giờ cuối tuần — hiện ~6,5 giờ]` | `b9a63e8` (`PR #11`), `878e379`, *(và commit ảnh + worklog W4)* |
 
 ### Chi tiết đầu việc từng thành viên
@@ -44,11 +44,29 @@
   - Soạn kịch bản quay Video Demo chung (`<= 10 phút`, ~`9p15s`) kèm lời thoại đầy đủ và giải thích từng chức năng/tham số.
 - **Việc còn lại cuối tuần:** Quay Video Demo chung cùng Vinh → chạy `bash infra/cleanup.sh` chụp `03_cleanup_verified.png` → điền nốt số liệu `35/35`, Athena, `CPUCreditBalance`, link Video Demo vào báo cáo & merge `Thanh → main` trước `01/01/2027 23:59`.
 
-#### **Dương Duy Vinh (`24110148`):**
-- Đối chiếu hai lô Portal, chấm các bản chép lời đã lưu và tổng hợp kết quả Tiny và Base cho 35 cặp tệp. Xem [bảng theo mô hình](../../eval/results_summary.csv) và [kết quả theo kịch bản](../evidence/week4/aws-portal/scenarios.csv).
-- Thiết lập hai bảng ngoài trên Athena và lưu [kết quả năm truy vấn](../evidence/week4/athena/README.md) trên dữ liệu có sẵn.
-- Soạn [các mục báo cáo được phân công](../week4-report-vinh.md) và [kịch bản demo](../week4-demo.md). Phần 5 phút của Vinh trình bày code Portal, worker trên EC2, cách chấm điểm và đối chiếu kết quả trên S3 và Athena.
-- Vinh xác nhận 9 giờ tuần 4. Cộng với [6 giờ tuần 1](week1.md), [13 giờ tuần 2](week2.md) và [9 giờ tuần 3](week3.md), tổng thời gian là 37 giờ. Xem nhật ký và bảng số liệu ở mục 8.
+#### **Dương Duy Vinh (`24110148`)** *(Cập nhật đến 31/12/2026)*
+
+- **Chuẩn bị dữ liệu và đo hai mô hình trên máy cá nhân (29/12)**
+  - Hoàn tất [PR #9](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/9) để đưa Web Portal, mã đánh giá và các truy vấn SQL của tuần 3 vào `main`. Đóng gói 35 tệp WAV để Thành sử dụng cùng bộ mẫu.
+  - Khôi phục môi trường Python trên Windows và dùng [benchmark_week4_local.py](../../eval/benchmark_week4_local.py) để đo Tiny và Base trên cùng 35 tệp với hai luồng CPU. Lưu thời gian xử lý, mức RAM cao nhất và số lỗi của từng lượt. Tách [70 lượt đo trên máy](../evidence/week4/local/README.md) khỏi kết quả AWS.
+
+- **Đối chiếu kết quả hai lô Web Portal trên AWS (30/12)**
+  - Đối chiếu 71 bản ghi trong bảng DynamoDB `TranscriptionJobs` với danh sách đối tượng trên S3. Phát hiện một lô Tiny riêng chỉ có `01.wav`. Loại lượt này khỏi phép so sánh để mỗi tệp chỉ được tính một lần cho mỗi mô hình.
+  - Ghép các tệp từ `01.wav` đến `35.wav` theo tên, đối chiếu kích thước và thời lượng. Cả [hai lô Portal](../evidence/week4/aws-portal/README.md) đều hoàn tất 35/35 công việc. Thu thập 70 bản chép lời TXT và đối chiếu tên các tệp SRT, JSON theo mã công việc.
+
+- **Chấm chất lượng và so sánh tốc độ Tiny với Base (30/12)**
+  - Dùng [summarize_portal.py](../../eval/summarize_portal.py) để chuẩn hóa lời chuẩn và bản chép lời, sau đó chấm bằng JiWER. Tính WER và CER trên 30 tệp có lời. Kiểm tra riêng 5 tệp không lời, cả hai mô hình đều không sinh văn bản.
+  - Tổng hợp [kết quả theo mô hình](../../eval/results_summary.csv) và [năm kịch bản](../evidence/week4/aws-portal/scenarios.csv). Trên 1.400 đơn vị tham chiếu, Tiny mắc 977 lỗi và Base mắc 674 lỗi. Base giảm 303 lỗi, tương đương **21,64 điểm phần trăm WER**, nhưng cần thêm **81,926 giây** để xử lý cùng 623,38 giây âm thanh.
+
+- **Phân tích bằng Amazon Athena (30/12)**
+  - Portal ghi nhãn chung `adhoc` cho các tệp. Để phân tích theo từng kịch bản, ghép tên WAV với [nhãn trong bộ dữ liệu](../../eval/dataset/metadata.csv), lưu nhãn và số lỗi tại `portal-scores-20261230/` trên S3, giữ nguyên JSON gốc.
+  - Tạo [hai bảng ngoài](../../eval/athena_portal_setup.sql) trong `whisper_asr_db`. Ghép dữ liệu vận hành với bảng điểm theo mã công việc, mã lô, tên tệp và mô hình. Cột `matched` trong [kết quả Athena](../evidence/week4/athena/02_models.png) xác nhận ghép đủ 35 dòng cho mỗi mô hình.
+  - Hoàn tất [năm truy vấn SQL](../../eval/athena_portal.sql) về khối lượng xử lý, mô hình, kịch bản, trạng thái và định dạng. Lưu [CSV, ảnh và mã thực thi](../evidence/week4/athena/README.md) để đối chiếu với số liệu trong báo cáo.
+
+- **Hoàn thiện tài liệu và chuẩn bị phần trình bày (30–31/12)**
+  - Soạn [bản thảo báo cáo](../week4-report-vinh.md) về mục tiêu, worker trên EC2, Portal, Athena, kết quả thực nghiệm, sự cố kỹ thuật và khai báo AI. Tổng hợp minh chứng của hai thành viên vào [PR #13](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/13), đã hợp nhất vào `main`.
+  - Chuẩn bị [kịch bản 5 phút](../week4-demo.md) với ví dụ `03.wav`. [Tiny](../evidence/week4/aws-portal/results.jsonl#L3) nhận nhầm “tấn công” thành “tất cả”, còn [Base](../evidence/week4/aws-portal/results.jsonl#L38) nhận đúng cụm này. Trên toàn câu, [WER giảm từ 44% xuống 16%](../evidence/week4/aws-portal/metrics.csv) khi đổi từ Tiny sang Base, trong khi thời gian xử lý tăng từ 1,41 lên 3,88 giây.
+  - **Việc còn lại** — Quay phần giải thích mã nguồn và minh chứng AWS, ghép với hai đoạn của Thành, rà soát số liệu trong bản báo cáo chung và bổ sung liên kết video sau khi hoàn tất.
 
 ---
 
@@ -100,23 +118,15 @@
 | :--- | :--- | :--- | :--- |
 | **Lê Tuấn Thành**<br>(`24110128`) | `Antigravity` | **Vá bảo mật & `cleanup.sh`:** Đề xuất bỏ `AllowedSshCidr`/port `22` ở 2 YAML, chuẩn hóa `deploy.ps1`, siết điều kiện PASS ở `test_throttling.py`, và viết khung `infra/cleanup.sh` an toàn (`DELETE` confirm). | Tự kiểm tra diff, commit & push nhánh `Thanh` (`b9a63e8`, `878e379`), merge `origin/main` (`1a88a47`) bằng tài khoản cá nhân. |
 | **Lê Tuấn Thành**<br>(`24110128`) | `Antigravity` | **Chẩn đoán lỗi & tài liệu:** Hỗ trợ chẩn đoán lỗi CORS/`403` khi gọi API Gateway (`OPTIONS` OK → phát hiện API Key `Inactive`), soạn khung kịch bản Video Demo (`~9p15s`), khung báo cáo 8 chương (`.docx`/`.pdf`) và bản nháp worklog Tuần 4. | Tự kiểm tra & bật `WhisperPortalKey` sang `Active`, tự chạy test Web Portal trên Live Server, tự chụp 4 ảnh minh chứng thật (`docs/evidence/week4/`), tự rà soát số liệu và nội dung báo cáo trước khi nộp. |
-| **Dương Duy Vinh**<br>(`24110148`) | ChatGPT/Codex | Hỗ trợ lập trình và kiểm thử cục bộ ngày 29/12, đọc kết quả từ DynamoDB và S3, chấm bản chép lời, thiết lập Athena, thực hiện SQL, tổng hợp tài liệu, che thông tin trên bản sao, điều chỉnh thời lượng video, soạn lời thoại và đồng bộ Git. | Vinh xác nhận 9 giờ làm việc, yêu cầu dùng dữ liệu hiện có và giữ riêng ảnh gốc. Cần rà soát bản nộp và giải thích quy trình xử lý, cách tính WER, CER và RTF khi bảo vệ. |
+| **Dương Duy Vinh**<br>(`24110148`) | ChatGPT/Codex | Hỗ trợ viết và thực thi mã đo trên máy, đối chiếu dữ liệu DynamoDB và S3, chấm điểm bằng JiWER, tạo bảng và thực hiện truy vấn Athena. Hỗ trợ soạn báo cáo, xử lý bản sao minh chứng, điều chỉnh thời lượng video và đồng bộ Git. | Chọn sử dụng lại hai lô Portal đã có, yêu cầu giữ riêng ảnh gốc và che thông tin tài khoản trên bản công khai. Phân chia thời lượng demo với Thành và chọn trình bày mã nguồn cùng kết quả AWS. |
 
 - **Cam kết:** Toàn bộ ảnh minh chứng AWS (`01_web_batch_portal.jpg`, `01c_cloudwatch_*.jpg`, `02_billing_or_budget.jpg`) đều chụp trực tiếp từ phiên AWS Academy Learner Lab đang chạy thật; mọi phần chưa thực hiện đều được đánh dấu rõ ràng.
 
 ---
 
-## 8. Nhật ký và số liệu đối chiếu của Vinh
+## 8. Số liệu đối chiếu và phạm vi minh chứng
 
-| Ngày | Phụ trách | Việc đã làm | Minh chứng |
-|---|---|---|---|
-| 29/12 | Vinh | Gửi yêu cầu hỗ trợ về tình trạng Learner Lab bị vô hiệu hóa. Trang tiếp nhận cho biết nhân viên sẽ liên hệ qua email. Chưa xác nhận khôi phục. | Xác nhận của AWS Support lưu riêng, không đăng dữ liệu tài khoản. |
-| 29/12 | Vinh | Chốt [worklog tuần 3](week3.md), đồng bộ phần Thành, kiểm tra 9 bài Python, Portal với API mô phỏng và dữ liệu WAV. Đưa mã Portal, benchmark và SQL lên main lúc 21:14. | [PR #9](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/9), [bản tích hợp](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/commit/1a88a470077aa2af3b94bf264ee95016db1697e1) |
-| 29/12 | Vinh | Khôi phục môi trường chạy riêng, kiểm tra 35 WAV, đo Tiny và Base trên CPU, đối chiếu số lỗi, thời gian và RAM. | [Mã đo](../../eval/benchmark_week4_local.py), [bốn bài kiểm thử](../../tests/test_week4_local.py), [dữ liệu và cách chạy](../evidence/week4/local/README.md) |
-| 29/12 | Vinh | Soạn phần báo cáo được phân công, biểu đồ, bản nháp kịch bản 8 phút 45 giây và câu hỏi phản biện. | [Bản thảo](../week4-report-vinh.md), [demo và hỏi đáp](../week4-demo.md) |
-| 30/12 | Nhóm | Lưu kết quả mô phỏng Moto cho nhận job có điều kiện, lease 240 giây và chuyển thư lỗi sang DLQ sau ba lần nhận. | [Nhật ký mô phỏng có sẵn](../evidence/week4/offline/moto-results.txt), chưa xác nhận trên AWS thật. |
-| 30/12 | Vinh | Đối chiếu DynamoDB với các tên đối tượng TXT, SRT, JSON trên S3. Tổng hợp 70 bản TXT đã lưu theo hai lô Portal. Bổ sung báo cáo, năm câu SQL và kịch bản quay. | [Hồ sơ AWS](../evidence/week4/aws-portal/), [CSV](../../eval/results_summary.csv), [SQL Portal](../../eval/athena_portal.sql) |
-| 31/12 | Vinh | Đồng bộ worklog với phần của Thành, bổ sung ảnh Athena và CloudWatch đã che thông tin. Chốt cách chia video 5 phút mỗi người và chuẩn bị phần giải thích mã nguồn qua ví dụ 03.wav. | [PR #13](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/13), [kịch bản và mốc quay](../week4-demo.md) |
+Ngày 29/12, Vinh gửi yêu cầu hỗ trợ khi Learner Lab bị vô hiệu hóa và lưu riêng xác nhận tiếp nhận. Trong thời gian chờ, Vinh chuẩn bị số liệu trên Windows. Báo cáo dùng hai lô AWS ngày 30/12 làm kết quả chính. Hai môi trường có cấu hình và cách đo thời gian khác nhau.
 
 ### Kết quả cục bộ ngày 29/12
 
@@ -136,7 +146,7 @@ Mỗi mô hình xử lý 623,38 giây âm thanh. WER và CER tính trên 30 tệ
 | Tiny | 35/35 | 69,79% | 42,83% | 0,1883 | 117,360 | 383,59 |
 | Base | 35/35 | 48,14% | 26,00% | 0,3197 | 199,286 | 437,24 |
 
-Đã loại job Tiny `01.wav` thuộc lô riêng. Mỗi mô hình có 30 tệp có lời và 5 tệp không lời, không phát sinh văn bản ở 5 tệp này. Vinh dùng [kết quả đã lưu](../evidence/week4/aws-portal/results.jsonl) để tính điểm trên máy.
+Trong [bảng đối chiếu 35 cặp](../evidence/week4/aws-portal/ket-qua.html), Base có WER thấp hơn Tiny ở 27/30 tệp có lời. Ba ngoại lệ là `13.wav`, `23.wav` và `29.wav`. RTF toàn tập bằng tổng thời gian xử lý của worker chia cho 623,38 giây âm thanh của mỗi lô.
 
 ### Amazon Athena ngày 30/12
 
@@ -144,5 +154,6 @@ Từ 19:31 đến 19:36 giờ Việt Nam, nhóm tạo database `whisper_asr_db` 
 
 ### Giới hạn và việc còn lại
 
-- Nhật ký Moto là mô phỏng trên máy. Chưa xác nhận idempotency và DLQ trên AWS thật, mốc thời gian từng phụ đề SRT hay mức CPUCreditBalance thấp nhất.
-- Vinh đã chốt giờ. Thành sẽ chốt giờ thực tế của mình. Nhóm cần hoàn thiện video và báo cáo, lưu minh chứng trước khi dọn tài nguyên, sau đó bổ sung ảnh dọn dẹp và chi phí cuối kỳ.
+- [Nhật ký Moto](../evidence/week4/offline/moto-results.txt) ghi nhận mô phỏng trên máy về nhận việc có điều kiện, thời hạn giữ việc 240 giây và chuyển tin lỗi sang DLQ sau ba lần nhận. Nhóm chưa xác nhận các tình huống này trên AWS thật.
+- Nhóm đã đối chiếu tên tệp SRT, chưa kiểm tra từng mốc phụ đề. Các minh chứng hiện có chưa xác định mức CPUCreditBalance thấp nhất trong toàn bộ hai lô.
+- Nhóm còn hoàn thiện video và báo cáo, lưu minh chứng trước khi dọn tài nguyên, sau đó bổ sung ảnh dọn dẹp và chi phí cuối kỳ.
