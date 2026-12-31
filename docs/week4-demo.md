@@ -1,6 +1,6 @@
 # Kịch bản demo và câu hỏi phản biện
 
-**Mục tiêu 8 phút 45 giây**. Vinh trình bày giao diện và đánh giá mô hình. Thành trình bày hạ tầng, giám sát và chi phí. Giữ 75 giây dự phòng trong giới hạn 10 phút.
+**Thời lượng dự kiến 10 phút, mỗi người 5 phút.** Thành mở đầu và kết thúc. Vinh trình bày mã nguồn và kết quả AWS ở giữa. Các mốc đã tính cả thời gian chuyển cảnh.
 
 ## Chuẩn bị trước khi quay
 
@@ -10,16 +10,29 @@
 
 ## Trình tự và lời dẫn gợi ý
 
-| Mốc | Người nói | Cảnh và thông điệp |
+| Mốc trong video chung | Người nói | Nội dung |
 |---|---|---|
-| 00:00–00:40 | Vinh | “Một người có nhiều đoạn ghi âm tiếng Việt cần bản chép lời để tìm nhanh và phụ đề để xem lại. Nhóm em so sánh hai mô hình trên cùng dữ liệu và theo dõi từng tệp ngay trên trình duyệt.” |
-| 00:40–01:55 | Thành | Trên sơ đồ, lần theo đường tải trực tiếp lên S3, job trong DynamoDB, thông điệp qua SQS và worker trên EC2. Nêu lý do tách thời gian gửi lô khỏi thời gian nhận dạng. |
-| 01:55–03:40 | Vinh | Phóng to phần Base 35/35 trong ảnh Portal. “Mỗi lô chọn một mô hình. Tệp 03.wav dài 10,02 giây, worker xử lý trong khoảng 3,88 giây. Để xác nhận cả hai lô, nhóm ghép mã job trong DynamoDB với TXT, SRT và JSON trên S3.” Mở bảng mã lô rồi chỉ ra một dòng TXT trong [bản ghi đã lưu](evidence/week4/aws-portal/results.jsonl). |
-| 03:40–04:45 | Thành | Giải thích lease 240 giây, gia hạn mỗi 90 giây và SQS 300 giây. Tuần 3 có 24/60 phản hồi 429. Phân biệt lỗi quyền PutItem với lỗi điều kiện. Kết quả nhận trùng và chuyển DLQ sau ba lần nhận lấy từ mô phỏng Moto. |
-| 04:45–06:30 | Vinh | Mở bảng trình bày trên máy và chỉ vào biểu đồ WER. “DynamoDB có 71 job. Nhóm loại một lô riêng chỉ có 01.wav để giữ đúng 35 cặp. Trên 30 tệp có lời, Tiny mắc 977 lỗi, Base mắc 674 lỗi trên 1.400 đơn vị. Base giảm 21,64 điểm phần trăm WER, đổi lại cần thêm gần 82 giây xử lý. Cả hai đều không sinh chữ trên năm tệp không lời.” |
-| 06:30–07:30 | Vinh và Thành | Mở ảnh so sánh Athena, chỉ cột `matched`. “Portal ghi nhãn adhoc nên nhóm tách nhãn năm kịch bản và số lỗi sang bảng điểm. Athena ghép đúng 35 tệp mỗi mô hình. Trong 35 tệp có 30 tệp có lời để tính WER. Riêng nhóm nhiễu nền, WER giảm từ 80,29% xuống 59,13% khi dùng Base.” Chuyển sang ảnh CloudWatch của Thành. |
-| 07:30–08:15 | Thành | Giải thích ba bộ đếm khi worker tự dừng. Ảnh Billing ghi 0,02 USD lũy kế tháng tại thời điểm chụp. Chưa tách riêng chi phí của 70 lượt. |
-| 08:15–08:45 | Vinh | “Tiny phù hợp khi ưu tiên thời gian. Base có ít lỗi hơn trên 27 trong 30 tệp có lời. Với WER còn 48,14%, nhóm khuyến nghị người dùng nghe lại trước khi dùng bản chép lời chính thức.” |
+| 00:00–03:24,53 | Thành | Giới thiệu mục tiêu, sơ đồ kiến trúc, CloudFormation, S3, SQS, DynamoDB, Lambda, API Gateway và EC2. |
+| 03:24,53–08:24,53 | Vinh | Theo dõi `03.wav` từ Portal qua mã xử lý đến đầu ra S3. Dùng Athena đối chiếu hai lô và giải thích cách chọn mô hình. |
+| 08:24,53–10:00 | Thành | Trình bày CloudWatch, cảnh báo, cơ chế tự dừng và kết luận. |
+
+### Năm phút của Vinh
+
+Mốc bên dưới tính từ lúc Vinh nhận lời. Khi hiển thị ảnh hoặc bảng đã lưu, giới thiệu đó là kết quả ngày 30/12/2026. Các số dòng tham chiếu bản `f413264`.
+
+| Mốc riêng | Màn hình | Lời dẫn |
+|---|---|---|
+| 00:00–00:25 | [Web Portal](evidence/week4/01_web_batch_portal.jpg) | “Lô Base đã hoàn tất 35 tệp. Tệp 03.wav dài 10,02 giây và mất khoảng 3,88 giây xử lý. Nếu chọn Tiny thì tốc độ và chất lượng thay đổi thế nào?” |
+| 00:25–01:00 | [app.js, dòng 290–334](../frontend/app.js#L290-L334) | Chỉ vào `/presign`, `PUT`, `Math.min(4,items.length)` và `/batch`. “Portal xin URL tạm, tải trực tiếp tối đa bốn tệp song song lên S3 rồi gửi danh sách tệp đã tải thành công cho Lambda.” |
+| 01:00–01:40 | [Nạp mô hình và phiên âm](../worker/worker.py#L39-L74) | “Worker trên EC2 nạp Tiny hoặc Base từ máy, dùng CPU với hai luồng và int8. FFmpeg chuyển âm thanh về một kênh, 16 kHz. Whisper nhận dạng tiếng Việt và lọc các đoạn không có giọng nói.” |
+| 01:40–02:15 | [Ghi kết quả lên S3](../worker/worker.py#L195-L217) và [bản ghi đã lưu](evidence/week4/aws-portal/results.jsonl#L38) | Đối chiếu mã công việc của Base ở dòng 38. “S3 lưu TXT và SRT theo mã lô, mã công việc. JSON chứa thời gian xử lý và trạng thái. Nhóm chấm điểm sau, khi có lời chuẩn.” |
+| 02:15–02:45 | [Bảng 35 cặp](evidence/week4/aws-portal/ket-qua.html) và [lời chuẩn](../eval/dataset/ground_truth/03.txt) | Mở mục “Đối chiếu từng tệp”, tìm 03.wav. “Tiny mất 1,41 giây, nhận nhầm ‘tấn công’ thành ‘tất cả’. Base nhận đúng cụm này. Trên cả câu, WER giảm từ 44% xuống 16%.” |
+| 02:45–03:20 | [Chấm điểm](../eval/summarize_portal.py#L97-L103) và [tổng hợp](../eval/summarize_portal.py#L51-L63) | “JiWER so sánh lời chuẩn và đầu ra sau chuẩn hóa. WER và CER tính trên 30 mẫu có lời. Với năm tệp không lời, cả hai mô hình đều không sinh chữ.” |
+| 03:20–03:55 | [Câu SQL số 2](../eval/athena_portal.sql#L16-L31) | “Có 71 bản ghi vì một lượt Tiny chạy riêng. Nhóm chọn hai lô đủ 35 tệp, rồi ghép số lỗi với dữ liệu vận hành theo mã công việc, mã lô, tên tệp và mô hình.” |
+| 03:55–04:30 | [Lịch sử Athena](evidence/week4/athena/00_history.png) và [bảng so sánh](evidence/week4/athena/02_models.png) | Chỉ vào `matched` và `speech_files`. “Mỗi mô hình ghép đủ 35 dòng, 30 dòng có lời. Tiny mắc 977 lỗi, Base mắc 674 lỗi trên 1.400 đơn vị. WER lần lượt là 69,79% và 48,14%.” |
+| 04:30–05:00 | [Thời gian xử lý và RTF](../eval/results_summary.csv) | “Với 623,38 giây âm thanh, Tiny mất khoảng 117 giây, Base mất 199 giây. Tiny phù hợp khi cần bản nháp nhanh. Base ít lỗi hơn nhưng vẫn cần nghe lại. Em xin chuyển lời cho Thành trình bày phần giám sát.” |
+
+**Lưu ý khi thuyết trình.** Mức giảm 21,64 điểm phần trăm WER được tính từ 303 lỗi trên 1.400 đơn vị trước khi làm tròn. Trạng thái hoàn tất phản ánh tiến độ xử lý. Mức 0,02 USD trong ảnh Billing là chi phí lũy kế tháng tại thời điểm chụp, chưa phải chi phí cuối kỳ.
 
 Nếu cắt cảnh chờ, giữ dấu thời gian và ghi rõ khoảng thời gian đã lược. Kiểm tra link video bằng cửa sổ chưa đăng nhập. Lưu số liệu và video trước khi nhóm xem xét dọn tài nguyên.
 
