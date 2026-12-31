@@ -1,0 +1,6 @@
+"file","execution_id","start_time","status","run_time","data_scanned"
+"01_volume.csv","8fa88f92-85b9-4e41-abda-c8f3ef118309","2026-12-30T19:32:24.361+07:00","SUCCEEDED","808 ms","29.56 KB"
+"02_models.csv","631c650e-ac47-4ec3-b14d-23989a006323","2026-12-30T19:35:09.804+07:00","SUCCEEDED","805 ms","46.80 KB"
+"03_scenarios.csv","cc7be1ad-d351-4b58-b62a-bafce81bcac9","2026-12-30T19:35:46.461+07:00","SUCCEEDED","833 ms","46.80 KB"
+"04_status.csv","e23dadc1-9337-47b1-8912-b5fcf4398db7","2026-12-30T19:36:05.196+07:00","SUCCEEDED","631 ms","29.56 KB"
+"05_formats.csv","879431e4-36a8-4660-b40a-a80c01500b54","2026-12-30T19:36:26.417+07:00","SUCCEEDED","597 ms","29.56 KB"
