@@ -24,7 +24,7 @@
 | Sinh viên | MSSV | Vai trò chính | Giờ thực tế | Commit / PR |
 | :--- | :---: | :--- | :---: | :--- |
 | **Dương Duy Vinh** *(Trưởng nhóm)* | `24110148` | Đo Tiny và Base trên CPU, đối chiếu kết quả Portal trên AWS, chấm WER/CER, phân tích bằng Athena, viết báo cáo và chuẩn bị demo | `9 giờ` | [PR #9](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/9), `0e7283f`, `1e1a550`, `f413264`, `b0907fc`, [PR #13](https://github.com/LeTuanThanh2203/whisper-vietnamese-asr-aws/pull/13) |
-| **Lê Tuấn Thành** | `24110128` | Vá bảo mật IaC/script, tạo `infra/cleanup.sh`, test Web Portal, chụp CloudWatch & Billing, hoàn thiện báo cáo & kịch bản Demo | `[Chốt tổng giờ cuối tuần — hiện ~6,5 giờ]` | `b9a63e8` (`PR #11`), `878e379`, *(và commit ảnh + worklog W4)* |
+| **Lê Tuấn Thành** | `24110128` | Vá bảo mật IaC/script, tạo `infra/cleanup.sh`, test Web Portal, chụp CloudWatch & Billing, hoàn thiện báo cáo & kịch bản Demo | `8 giờ` | `b9a63e8` (`PR #11`), `878e379`, *(và commit ảnh + worklog W4)* |
 
 ### Chi tiết đầu việc từng thành viên
 
